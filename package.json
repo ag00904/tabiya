@@ -1,0 +1,35 @@
+{
+  "name": "tabiya",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "npm run data && vite",
+    "build": "npm run data && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "npm run data && node --test tests/*.test.mjs",
+    "check:content": "npm run data && node scripts/check-content.mjs",
+    "test:e2e": "npm run build && node tests/e2e.mjs",
+    "test:sync": "VITE_FIREBASE_EMULATOR=1 VITE_FIREBASE_CONFIG='{\"apiKey\":\"x\",\"authDomain\":\"x\",\"projectId\":\"demo-tabiya\",\"appId\":\"x\"}' vite build --outDir dist-sync && npx firebase-tools@16 emulators:exec --only auth,firestore --project demo-tabiya 'node tests/sync.mjs'"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
+    "firebase": "^13.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "^5.4.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "stockfish": "^19.0.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

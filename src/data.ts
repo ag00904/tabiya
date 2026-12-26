@@ -1,0 +1,91 @@
+import { Chess } from 'chess.js';
+import { hash, posKey } from './chesslib.mjs';
+import type { Course, Family, Line, OpeningsData, Side } from './types';
+
+const get = <T,>(name: string): Promise<T> =>
+  fetch(`${import.meta.env.BASE_URL}data/${name}.json`).then((r) => {
+    if (!r.ok) throw new Error(`Could not load ${name}`);
+    return r.json();
+  });
+
+export interface Library {
+  openings: OpeningsData;
+  names: Record<string, number>;
+  book: Set<string>;
+  courses: Course[];
+}
+export let lib: Library;
+
+export async function loadLibrary() {
+  const [openings, b, courses] = await Promise.all([
+    get<OpeningsData>('openings'), get<{ names: Record<string, number>; book: string[] }>('book'), get<Course[]>('courses'),
+  ]);
+  lib = { openings, names: b.names, book: new Set(b.book), courses };
+}
+
+export const familyOf = (name: string) => name.split(':')[0].split(',')[0].trim();
+export const sideOfPly = (ply: number): Side => (ply % 2 === 0 ? 'white' : 'black');
+
+/** Name of a position, if it has one. */
+export function openingAt(fen: string) {
+  const i = lib.names[posKey(fen)];
+  return i === undefined ? null : { eco: lib.openings.lines[i][0], name: lib.openings.lines[i][1] };
+}
+
+/** Deepest named position along a move list. */
+export function openingOf(moves: string[]) {
+  const chess = new Chess();
+  let found: { eco: string; name: string } | null = null;
+  for (const m of moves) { chess.move(m); found = openingAt(chess.fen()) ?? found; }
+  return found;
+}
+
+export function bookMoves(fen: string) {
+  const chess = new Chess(fen);
+  return chess.moves({ verbose: true }).filter((m) => lib.book.has(posKey(m.after)))
+    .map((m) => ({ san: m.san, name: openingAt(m.after)?.name ?? null }));
+}
+
+const cache = new Map<string, Course>();
+
+/** Turns every named line of an opening family into a trainable course for one side. */
+export function catalogueCourse(fam: Family, side: Side): Course {
+  const id = `cat:${fam.id}:${side}`;
+  let c = cache.get(id);
+  if (c) return c;
+  const lines: Line[] = fam.lines.map((i) => {
+    const [eco, name, m] = lib.openings.lines[i];
+    const rest = name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : 'Main position';
+    return {
+      id: `${id}/${hash(m)}`, name: `${rest} (${eco})`, chapter: rest.split(',')[0], moves: m.split(' '), notes: {}, puzzleFrom: null,
+    };
+  }).filter((l) => l.moves.length >= (side === 'white' ? 1 : 2));
+  c = {
+    id, name: fam.name, side, level: 'All levels', style: fam.ecos, first: numbered(fam.moves.split(' ')),
+    blurb: `Every named line of the ${fam.name}, played from the ${side} side.`, ideas: [], lines, source: 'catalogue',
+  };
+  cache.set(id, c);
+  return c;
+}
+
+export function findCourse(id: string, extra: Course[] = []): Course | undefined {
+  if (id.startsWith('cat:')) {
+    const [, fam, side] = id.split(':');
+    const f = lib.openings.families.find((x) => x.id === fam);
+    return f && catalogueCourse(f, side as Side);
+  }
+  return lib.courses.find((c) => c.id === id) ?? extra.find((c) => c.id === id);
+}
+
+export function numbered(moves: string[], from = 0): string {
+  return moves.map((m, i) => {
+    const p = from + i;
+    return p % 2 === 0 ? `${p / 2 + 1}. ${m}` : i === 0 ? `${(p + 1) / 2}... ${m}` : m;
+  }).join(' ');
+}
+
+export function fenAfter(moves: string[]): string {
+  const chess = new Chess();
+  for (const m of moves) chess.move(m);
+  return chess.fen();
+}
