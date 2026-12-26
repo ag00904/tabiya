@@ -13,7 +13,7 @@ async function call<T>(url: string, signal?: AbortSignal): Promise<T> {
     let r: Response;
     try { r = await fetch(url, { signal }); } catch (e) {
       if (signal?.aborted) throw e;
-      throw new Error('Could not reach chess.com. Check your connection and try again.');
+      throw new Error('Could not reach chess.com. Check your connection and try again, or use a PGN file of your games.');
     }
     if (r.ok) return r.json();
     if (r.status === 404) throw new Error('No chess.com player has that username.');
@@ -28,6 +28,22 @@ export async function getProfile(username: string): Promise<Profile> {
   const p = await call<{ username: string; avatar?: string; name?: string; url: string }>(BASE + u.toLowerCase());
   // The profile url keeps the capitals the player chose.
   return { username: p.url?.split('/').pop() || p.username, avatar: p.avatar, name: p.name, url: p.url };
+}
+
+/** Reads a PGN file downloaded from chess.com, for when its API cannot be reached. */
+export function gamesFromPgn(text: string, username: string): RawGame[] {
+  const me = username.trim().toLowerCase();
+  return text.replace(/\r/g, '').split(/\n(?=\[Event )/).flatMap((pgn): RawGame[] => {
+    const tag = (k: string) => pgn.match(new RegExp(`\\[${k} "([^"]*)"\\]`))?.[1] ?? '';
+    const white = tag('White'), black = tag('Black'), result = tag('Result');
+    if ((white.toLowerCase() !== me && black.toLowerCase() !== me) || /960/.test(tag('Variant'))) return [];
+    const tc = tag('TimeControl'), [base, inc] = tc.split('+').map(Number), secs = base + 40 * (inc || 0);
+    const time_class = tc.includes('/') ? 'daily' : secs < 180 ? 'bullet' : secs < 600 ? 'blitz' : 'rapid';
+    const day = (tag('EndDate') || tag('UTCDate') || tag('Date')).replace(/\./g, '-');
+    const end = Date.parse(`${day}T${(tag('EndTime') || '12:00:00').slice(0, 8).padStart(8, '0')}Z`) || Date.parse(day) || Date.now();
+    const player = (name: string, elo: string, won: string) => ({ username: name, rating: +elo || 1500, result: result === won ? 'win' : result === '1/2-1/2' ? 'agreed' : 'lose' });
+    return [{ url: tag('Link') || tag('Site'), pgn, rules: 'chess', time_class, end_time: end / 1000, white: player(white, tag('WhiteElo'), '1-0'), black: player(black, tag('BlackElo'), '0-1') }];
+  }).sort((a, b) => b.end_time - a.end_time);
 }
 
 /** Newest first. Months are requested one at a time, as chess.com asks. */

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../Board';
 import { fenAfter, findCourse, lib, numbered } from '../data';
 import { Engine } from '../engine';
-import { getGames, getProfile } from '../chesscom';
+import { gamesFromPgn, getGames, getProfile } from '../chesscom';
 import { reviewGames } from '../review';
 import { buildPlan } from '../plan';
 import { field, personalCourses, setField, useData } from '../store';
@@ -27,16 +27,16 @@ export function Review({ query }: { query: URLSearchParams }) {
   const cancel = () => { abort.current?.abort(); engine.current?.destroy(); engine.current = null; setPhase(null); };
   useEffect(() => () => { abort.current?.abort(); engine.current?.destroy(); }, []);
 
-  async function run() {
+  async function run(file?: File) {
     setErr('');
     const ac = new AbortController();
     abort.current = ac;
     try {
       setPhase({ text: 'Finding the player', done: 0, total: 1 });
-      const p = await getProfile(name);
+      const p = file ? { username: name.trim(), avatar: linked?.avatar } : await getProfile(name);
       setPhase({ text: 'Downloading games', done: 0, total: count });
-      const raws = await getGames(p.username, count, classes, ac.signal, (n) => setPhase({ text: 'Downloading games', done: n, total: count }));
-      if (!raws.length) throw new Error(`${p.username} has no finished games in the time controls you picked.`);
+      const raws = file ? gamesFromPgn(await file.text(), p.username).slice(0, count) : await getGames(p.username, count, classes, ac.signal, (n) => setPhase({ text: 'Downloading games', done: n, total: count }));
+      if (!raws.length) throw new Error(file ? `That file has no games played by ${p.username}.` : `${p.username} has no finished games in the time controls you picked.`);
       const e = new Engine(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)));
       engine.current = e;
       const { report: r, games } = await reviewGames(raws, p.username, (fen, depth) => e.evaluate(fen, depth), (done, total) => {
@@ -70,6 +70,8 @@ export function Review({ query }: { query: URLSearchParams }) {
           <fieldset><legend>Time controls</legend>{CLASSES.map((c) => <label key={c}><input type="checkbox" checked={classes.includes(c)} onChange={() => setClasses(classes.includes(c) ? classes.filter((x) => x !== c) : [...classes, c])} />{c[0].toUpperCase() + c.slice(1)}</label>)}</fieldset>
           <button className="primary" disabled={!classes.length}>{report ? 'Review again' : 'Review my games'}</button>
           {err && <p className="error" role="alert">{err}</p>}
+          <details className="wide"><summary>Use a PGN file instead</summary><p className="muted">Enter your username above, then choose a file of games downloaded from chess.com.</p>
+            <input type="file" accept=".pgn,text/plain" aria-label="PGN file of your games" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; if (!name.trim()) setErr('Enter your username first, so the site knows which side you played.'); else void run(f); }} /></details>
         </form>
       )}
       {report && !phase && <ReportView r={report} />}

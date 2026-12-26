@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { mockChesscom } from './fixtures.mjs';
+import { games, mockChesscom } from './fixtures.mjs';
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -57,6 +57,14 @@ await step('the planted Fried Liver mistake is found with its count', async () =
   assert.equal(s.sides.white.games, 12);
   const london = s.openings.find((o) => o.side === 'white' && o.family.includes('London')) ?? s.openings.find((o) => o.side === 'white');
   assert.ok(Math.abs(london.score - (london.wins + london.draws / 2) / london.games) < 1e-9);
+});
+await step('a PGN file works when the API does not', async () => {
+  const pgn = games.map((g) => g.pgn.replace('[Result "*"]', `[Result "${g.white.result === 'win' ? '1-0' : g.black.result === 'win' ? '0-1' : '1/2-1/2'}"]\n[WhiteElo "1200"]\n[BlackElo "1200"]\n[Link "${g.url}"]`)).join('\n');
+  const p = await open(); await goto(p, '/review'); await p.getByLabel('chess.com username').fill('testplayer');
+  await p.getByText('Use a PGN file instead').click(); await p.getByLabel('PGN file of your games').setInputFiles({ name: 'g.pgn', mimeType: 'text/plain', buffer: Buffer.from(pgn) });
+  await p.getByText('28 games').first().waitFor({ timeout: 40000 });
+  const r = await p.evaluate(() => JSON.parse(localStorage.tabiya).fields.report.value);
+  assert.equal(r.leaks.find((x) => x.played === 'Nxd5').count, 6); assert.ok(Math.abs(r.sides.white.score - 8 / 12) < 1e-9);
 });
 await step('the course is built from the report', async () => {
   await goto(main, '/plan'); await main.getByText('Fix the moves that cost you most').waitFor(); await snap(main, '03-plan-full');

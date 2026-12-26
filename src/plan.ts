@@ -53,10 +53,12 @@ export function buildPlan(report: Report, games: ReviewedGame[]): Plan {
   const leaks = leakCourse(report);
   const modules: PlanModule[] = [];
   const used = new Set<string>();
+  const covers = new Set<ReviewedGame>();
   const perModule = report.rating < 1000 ? 4 : report.rating < 1600 ? 6 : 8;
   const add = (kind: PlanModule['kind'], course: Course, title: string, why: string, sample: ReviewedGame[], max = perModule) => {
     if (used.has(course.id)) return;
     used.add(course.id);
+    sample.forEach((g) => covers.add(g));
     modules.push({ id: `${kind}:${course.id}`, kind, title, why, courseId: course.id, lineIds: pickLines(course, sample, max) });
   };
   const of = (o: OpeningStat) => games.filter((g) => g.side === o.side && g.family === o.family);
@@ -95,21 +97,25 @@ export function buildPlan(report: Report, games: ReviewedGame[]): Plan {
       const f = c && strip(c.first)[0];
       return c && c.side === s.side && (s.key === 'white' ? !Object.values(ANSWERS).includes(c.id) : f === s.key);
     });
-    if (covered) continue;
+    // An opening already being repaired counts as the answer when it is a regular choice.
+    if (covered || (sample.length > 0 && sample.filter((g) => covers.has(g)).length >= sample.length * 0.25)) continue;
+    const main = known.filter((o) => o.side === s.side).map((o) => ({ o, n: sample.filter((g) => g.family === o.family).length })).sort((a, b) => b.n - a.n)[0];
     const played = lib.courses.filter((c) => c.side === s.side && (s.side === 'white' ? !Object.values(ANSWERS).includes(c.id) : strip(c.first)[0] === s.key))
       .map((c) => ({ c, n: sample.filter((g) => common(strip(c.first), g.moves) === strip(c.first).length).length }))
       .sort((a, b) => b.n - a.n)[0];
     const own = played && played.n >= Math.max(2, sample.length * 0.15);
-    const course = own ? played.c : lib.courses.find((c) => c.id === STARTERS[s.key][tier])!;
+    const regular = !own && main && main.n >= Math.max(3, sample.length * 0.25);
+    const course = own ? played.c : regular ? courseFor(s.side, main.o.family, of(main.o)) : lib.courses.find((c) => c.id === STARTERS[s.key][tier])!;
     add('build', course, `Build your answer ${s.label}: ${course.name}`, own
       ? `You already reach this in ${played.n} of ${sample.length} games ${s.label}. Learning it properly gives you one reliable choice.`
+      : regular ? `The ${main.o.family} is what you reach most, in ${main.n} of ${sample.length} games ${s.label}. This gives you a firm plan for it.`
       : sample.length ? `Your ${sample.length} games ${s.label} are spread over many openings. One main choice makes your study time count.`
         : `There were no games ${s.label} in this review, so this is a solid choice for your rating.`, sample);
   }
 
   const strong = known.filter((o) => o.games >= enough && o.score >= o.expected && o.exit >= 50).sort((a, b) => b.games * (b.score - b.expected + 0.05) - a.games * (a.score - a.expected + 0.05))[0];
   if (strong) add('deepen', courseFor(strong.side, strong.family, of(strong)), `Go deeper: ${strong.family}`,
-    `This is your best opening as ${strong.side === 'white' ? 'White' : 'Black'}: ${pct(strong.score)} from ${strong.games} games. More depth turns it into a weapon.`, of(strong));
+    `Your best results as ${strong.side === 'white' ? 'White' : 'Black'} come here: ${pct(strong.score)} from ${strong.games} games. More depth makes it a reliable weapon.`, of(strong));
 
   return { created: Date.now(), username: report.username, modules, leakCourse: leaks };
 }
