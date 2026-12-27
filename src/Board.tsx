@@ -31,7 +31,12 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
     api.current = Chessground(el.current!, { animation: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 220 }, drawable: { enabled: true } });
     const ro = new ResizeObserver(() => { if (el.current?.clientWidth) { api.current?.redrawAll(); draw.current(); } });
     ro.observe(el.current!);
-    return () => { ro.disconnect(); api.current?.destroy(); };
+    return () => {
+      ro.disconnect();
+      // A redraw may still be queued for the next frame, when the removed board has no size to place arrows on.
+      if (api.current) api.current.state.drawable.autoShapes = [];
+      api.current?.destroy();
+    };
   }, []);
 
   useEffect(() => {
@@ -59,7 +64,8 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
 
   // Arrows need a measured board, so they are drawn again whenever its size changes.
   draw.current = () => {
-    if (!el.current?.clientWidth) return;
+    const size = el.current?.querySelector('cg-board')?.getBoundingClientRect();
+    if (!size?.width || !size.height) return;
     api.current?.state.dom.bounds.clear();
     api.current?.setAutoShapes((JSON.parse(shapeKey) as Shape[]).map(([orig, dest, brush]) => ({ orig, dest: dest ?? undefined, brush }) as DrawShape));
   };
