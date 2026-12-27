@@ -54,7 +54,7 @@ export function buildPlan(report: Report, games: ReviewedGame[]): Plan {
   const modules: PlanModule[] = [];
   const used = new Set<string>();
   const covers = new Set<ReviewedGame>();
-  const perModule = report.rating < 1000 ? 4 : report.rating < 1600 ? 6 : 8;
+  const perModule = report.rating < 1000 ? 8 : report.rating < 1600 ? 12 : 16;
   const add = (kind: PlanModule['kind'], course: Course, title: string, why: string, sample: ReviewedGame[], max = perModule) => {
     if (used.has(course.id)) return;
     used.add(course.id);

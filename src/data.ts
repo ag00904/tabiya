@@ -14,12 +14,14 @@ export interface Library {
   book: Set<string>;
   courses: Course[];
 }
+type RawCourse = Omit<Course, 'lines'> & { lines: { id: string; name: string; chapter: string; moves: string; parent?: string; p?: number; f?: number }[] };
 export let lib: Library;
 
 export async function loadLibrary() {
-  const [openings, b, courses] = await Promise.all([
-    get<OpeningsData>('openings'), get<{ names: Record<string, number>; book: string[] }>('book'), get<Course[]>('courses'),
+  const [openings, b, raw] = await Promise.all([
+    get<OpeningsData>('openings'), get<{ names: Record<string, number>; book: string[] }>('book'), get<RawCourse[]>('courses'),
   ]);
+  const courses = raw.map((c): Course => ({ ...c, lines: c.lines.map((l) => ({ id: l.id, name: l.name, chapter: l.chapter, moves: l.moves.split(' '), notes: {}, puzzleFrom: l.p ?? null, parent: l.parent, branch: l.f })) }));
   lib = { openings, names: b.names, book: new Set(b.book), courses };
 }
 
@@ -54,18 +56,33 @@ export function catalogueCourse(fam: Family, side: Side): Course {
   let c = cache.get(id);
   if (c) return c;
   const lines: Line[] = fam.lines.map((i) => {
-    const [eco, name, m] = lib.openings.lines[i];
+    const [eco, name, m, more] = lib.openings.lines[i];
     const rest = name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : 'Main position';
     return {
-      id: `${id}/${hash(m)}`, name: `${rest} (${eco})`, chapter: rest.split(',')[0], moves: m.split(' '), notes: {}, puzzleFrom: null,
+      id: `${id}/${hash(m)}`, name: `${rest} (${eco})`, chapter: rest.split(',')[0], moves: `${m} ${more}`.trim().split(' '), notes: {}, puzzleFrom: null, branch: m.split(' ').length,
     };
   }).filter((l) => l.moves.length >= (side === 'white' ? 1 : 2));
   c = {
     id, name: fam.name, side, level: 'All levels', style: fam.ecos, first: numbered(fam.moves.split(' ')),
-    blurb: `Every named line of the ${fam.name}, played from the ${side} side.`, ideas: [], lines, source: 'catalogue',
+    blurb: `Every named line of the ${fam.name}, played on to about move 12 from the ${side} side, with the idea behind every move.`, ideas: [], lines, source: 'catalogue',
   };
   cache.set(id, c);
   return c;
+}
+
+const loading = new Map<string, Promise<void>>();
+/** Fetches the explanations for a course the first time it is trained. Lines work without them, so a failed download is not fatal. */
+export function loadNotes(course: Course): Promise<void> {
+  if (course.source !== 'course' && course.source !== 'catalogue') return Promise.resolve();
+  let p = loading.get(course.id);
+  if (!p) {
+    const file = course.source === 'course' ? `notes/${course.id}` : `openings/${course.id.split(':')[1]}`;
+    p = get<{ texts: string[]; lines: Record<string, number[]> }>(file).then(({ texts, lines }) => {
+      for (const l of course.lines) (lines[l.id] ?? lines[l.id.split('/')[1]] ?? []).forEach((t, i) => { l.notes[i] = texts[t]; });
+    }).catch(() => { loading.delete(course.id); });
+    loading.set(course.id, p);
+  }
+  return p;
 }
 
 export function findCourse(id: string, extra: Course[] = []): Course | undefined {

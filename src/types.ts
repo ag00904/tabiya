@@ -9,6 +9,9 @@ export interface Line {
   notes: Record<number, string>;
   /** First ply the student has to find, when the line starts from a mistake. */
   puzzleFrom: number | null;
+  /** The written line this one branches from, and the number of moves up to the branch. */
+  parent?: string;
+  branch?: number;
 }
 
 export interface Course {
@@ -34,7 +37,8 @@ export interface Family {
 }
 
 export interface OpeningsData {
-  lines: [eco: string, name: string, moves: string][];
+  /** `rest` continues the named line to about 12 moves. */
+  lines: [eco: string, name: string, moves: string, rest: string][];
   families: Family[];
 }
 

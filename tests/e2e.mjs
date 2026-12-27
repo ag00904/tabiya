@@ -34,7 +34,7 @@ async function playLine(p, moves, side, from = 0) {
   }
 }
 const main = await open();
-const courses = JSON.parse(fs.readFileSync('public/data/courses.json'));
+const courses = JSON.parse(fs.readFileSync('public/data/courses.json')).map((c) => ({ ...c, lines: c.lines.map((l) => ({ ...l, moves: l.moves.split(' ') })) }));
 
 await step('first visit shows the welcome page', async () => {
   await goto(main, '/'); await main.getByText('Learn the openings you actually play').waitFor(); await snap(main, '01-welcome');
@@ -46,7 +46,7 @@ await step('an unknown username gives a clear message', async () => {
 await step('a username leads to a report', async () => {
   await main.getByLabel('chess.com username').fill('https://www.chess.com/member/testplayer'); await main.getByRole('button', { name: 'Review my games' }).click();
   await main.getByText('Moves that cost you most').waitFor({ timeout: 60000 });
-  await main.getByText('28 games').first().waitFor();
+  await main.getByText('28 games').first().waitFor({ timeout: 60000 });
   await snap(main, '02-report-full');
 });
 await step('the planted Fried Liver mistake is found with its count', async () => {
@@ -88,6 +88,27 @@ await step('learn a line, then from memory, then it is scheduled', async () => {
   await main.getByText('One slip').waitFor(); await main.getByText(/You will see this line again/).waitFor(); await snap(main, '06-finish');
   const c = await main.evaluate((id) => JSON.parse(localStorage.tabiya).cards[id], l.id);
   assert.equal(c.reviews, 1); assert.equal(c.misses, 1); assert.ok(new Date(c.card.due) > new Date());
+});
+await step('the next line skips what is known and explains both sides', async () => {
+  const c = courses.find((x) => x.id === 'italian'), fried = c.lines.find((x) => x.id.endsWith('fried-liver-attack'));
+  const same = (l) => { let i = 0; while (l.moves[i] === fried.moves[i]) i++; return i; };
+  const l = c.lines.filter((x) => x !== fried && same(x) >= 10).sort((a, b) => same(b) - same(a))[0], known = same(l), first = known % 2 ? known + 1 : known;
+  await goto(main, `/train/italian?mode=learn&line=${encodeURIComponent(l.id)}`);
+  await main.getByText(/Moves you already know/).waitFor();
+  await main.getByText(`Your move: ${l.moves[first]}`, { exact: true }).waitFor(); await snap(main, '05b-branch');
+  assert.ok((await main.locator('.ask p').innerText()).length > 20);
+  await type(main, l.moves[first]); await main.getByText('their move').waitFor();
+  assert.equal(await main.locator('.note').count(), 2);
+});
+await step('a wrong move is explained and a hint costs a slip', async () => {
+  const l = courses.find((c) => c.id === 'italian').lines.find((x) => x.id.endsWith('fried-liver-attack'));
+  await goto(main, `/train/italian?mode=practice&line=${encodeURIComponent(l.id)}`);
+  await playLine(main, l.moves.slice(0, 4), 'white');
+  await main.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length === 4);
+  await type(main, 'Nxe5'); await main.getByText(/Nxe5 runs into 3\.\.\. Nxe5, which takes the knight on e5/).waitFor({ timeout: 25000 }); await snap(main, '05c-why');
+  await type(main, 'Bc4');
+  await main.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length === 6);
+  await main.getByRole('button', { name: 'Hint' }).click(); await main.getByRole('button', { name: 'Show move' }).click(); await main.getByText(/The move is Ng5/).waitFor();
 });
 await step('moves work by clicking the board', async () => {
   await goto(main, '/train/caro-kann?mode=learn'); await main.getByText('Your move: c6').waitFor();

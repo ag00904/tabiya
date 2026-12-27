@@ -168,7 +168,7 @@ export function PlanPage() {
         const d = lines.filter((l) => data.cards[l.id]).length;
         return (
           <li key={m.id}><header><span className="kind">{KIND[m.kind]}</span><h2>{m.title}</h2><span className="muted">{d} of {lines.length}</span></header><p>{m.why}</p>
-            <ul>{lines.map((l) => <li key={l.id} className={data.cards[l.id] ? 'done' : ''}><a href={planLink(m.courseId, l.id)}>{l.name}</a></li>)}</ul></li>
+            <ul>{lines.map((l) => <li key={l.id} className={data.cards[l.id] ? 'done' : ''}><a href={planLink(m.courseId, l.id)}>{l.name}</a>{l.parent && <span className="muted"> {course?.lines.find((x) => x.id === l.parent)?.name}</span>}</li>)}</ul></li>
         );
       })}</ol>
     </>

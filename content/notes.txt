@@ -1,0 +1,475 @@
+// Ideas behind common positions, shared by every course and opening that reaches them.
+// Format: moves | note about the last move. Wording is neutral (White / Black) because either side may be studying.
+e4 | Claims the centre and frees the queen and the light-squared bishop in one move. From now on both sides fight over d4 and d5.
+d4 | Claims the centre with a pawn the queen already protects. Compared with 1.e4 the game usually opens more slowly.
+c4 | Fights for d5 from the side and keeps both centre pawns back, so White can still choose the structure.
+Nf3 | Develops first and stops ...e5, while White waits to see which centre Black wants.
+g3 | Sends the bishop to g2 first. White lets Black take the centre and plans to attack it from a distance.
+b3 | Sends the bishop to b2, where it presses on e5 and g7. White gives up some centre for that pressure.
+e3 | A quiet start that opens the f1 bishop but blocks the other one. Black can take the centre freely.
+f4 | Grabs control of e5 with a flank pawn. The price is a slightly open king.
+d3 | A modest move. White invites Black to take the centre and plans to react later.
+e4 e5 | Takes an equal share of the centre and stops White from having d4 for free. The pawn on e5 now needs looking after.
+e4 c5 | Fights for d4 with a side pawn. If White plays d4, Black swaps a c-pawn for a centre pawn and gets the half-open c-file.
+e4 e6 | Prepares ...d5 with a pawn behind it. The cost is that the c8 bishop is shut in for a while.
+e4 c6 | Prepares ...d5 like the French, but leaves the c8 bishop's diagonal open.
+e4 d5 | Attacks e4 at once. After the trade the black queen comes out early and White gains a move by hitting it.
+e4 d6 | Holds back e5 and waits. Black lets White build a big centre and plans to attack it with pieces later.
+e4 g6 | Aims the bishop at d4 from g7. White may take the whole centre, and Black will chip at it with ...d6 and ...c5.
+e4 Nf6 | Dares the e-pawn to advance. Black wants White's pawns to run forward and become targets.
+e4 b6 | Aims the bishop at e4 from b7. White should take the centre with d4 and protect e4 solidly with Bd3.
+e4 Nc6 | Develops and eyes d4 and e5, but blocks the c-pawn. White can take space with d4.
+d4 d5 | Stops e4 for good. Each side has a firm pawn in the centre and the fight moves to c4 and e4.
+d4 Nf6 | Stops e4 with a piece and keeps the pawn structure secret, so Black can still choose between many defences.
+d4 e6 | Flexible: it can become a French, a Queen's Gambit or a Dutch. The c8 bishop has to wait.
+d4 f5 | Controls e4 with a flank pawn and prepares kingside play. It also opens a diagonal to Black's own king.
+d4 e5 | A gambit for quick tricks. White takes the pawn, develops calmly and stays better.
+d4 g6 | Lets White take the centre and prepares to attack d4 from g7.
+d4 c5 | Hits d4 at once from the side. White gets space by pushing d5.
+d4 c6 | Supports ...d5. The game often becomes a Slav or, after e4, a Caro-Kann.
+d4 d6 | Covers e5 and stays flexible. ...e5 or ...Nf6 with ...g6 usually follows.
+c4 e5 | Takes space where White has not. It is a Sicilian with colours reversed, with White a move ahead.
+c4 Nf6 | Covers d5 and e4 and waits to see White's plan.
+Nf3 d5 | Takes the centre while White has not. White usually answers with c4, d4 or g3.
+Nf3 Nf6 | Mirrors White and stops e4. The game can still turn into almost any d4 opening.
+e4 e5 Nf3 | Develops and attacks e5, so Black must respond. The knight also covers d4 and helps castling.
+e4 e5 Bc4 | Puts the bishop on its best attacking diagonal at once. It keeps f4 possible, but does not attack e5.
+e4 e5 Nc3 | Protects e4 before starting f4. It is slower than Nf3 because nothing is attacked yet.
+e4 e5 d4 | Opens the centre immediately. After the trade the white queen may come out early.
+e4 e5 f4 | Offers a pawn to pull the e5 pawn away, take the centre with d4 and use the f-file.
+e4 e5 d3 | Protects e4 and nothing more. Black can develop freely and take the initiative.
+e4 e5 Nf3 Nc6 | Protects e5 with the most natural developing move and watches d4.
+e4 e5 Nf3 d6 | Protects e5 solidly but closes in the f8 bishop. White should open the centre with d4.
+e4 e5 Nf3 Nf6 | The Petroff. Black hits e4 instead of defending e5, which leads to an open, symmetrical game.
+e4 e5 Nf3 Bc5 | Ignores the threat to e5. White can simply take the pawn.
+e4 e5 Nf3 d6 d4 | Hits e5 while Black is cramped. If Black trades, White's pieces get the open centre.
+e4 e5 Nf3 d6 Bc4 | Aims at f7. With ...d6 played, Ng5 and Nxe5 ideas become more dangerous.
+e4 e5 Nf3 Nc6 Bc4 | The Italian. The bishop aims at f7, which only the king protects, and White is ready to castle.
+e4 e5 Nf3 Nc6 Bb5 | The Ruy Lopez. White pressures the knight that protects e5, which gives a long-lasting pull.
+e4 e5 Nf3 Nc6 d4 | The Scotch. White opens the centre before Black is fully developed.
+e4 e5 Nf3 Nc6 Nc3 | Develops and protects e4 first. Solid, with less pressure on e5 than the main lines.
+e4 e5 Nf3 Nc6 Nc3 Nf6 | Completes the Four Knights. Both sides guard their e-pawn and the position is balanced.
+e4 e5 Nf3 Nc6 d4 exd4 | Black should take. Letting White capture on e5 or push d5 would be worse.
+e4 e5 Nf3 Nc6 d4 exd4 Nxd4 | Wins the pawn back and puts the knight in the centre. Black must now attack it or hit e4.
+e4 e5 Nf3 Nc6 Bc4 Bc5 | Develops to the matching diagonal, aims at f2 and makes d4 harder for White.
+e4 e5 Nf3 Nc6 Bc4 Nf6 | Attacks e4 and prepares to castle. It allows Ng5 with an attack on f7.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 | Protects e4 and avoids sharp lines. White will castle and build with c3 and Re1.
+e4 e5 Nf3 Nc6 Bb5 a6 | Asks the bishop to decide. Taking on c6 does not win e5, because ...Qd4 wins the pawn back.
+e4 e5 Nf3 Nc6 Bb5 d6 | Protects e5 again and pins Black's own knight. White gets a free hand with d4.
+e4 e5 Bc4 Nc6 | Covers d4 and develops. The game usually returns to the Italian after Nf3.
+e4 e5 Bc4 Nf6 | Attacks e4 while White has not covered it. White usually answers d3.
+e4 e5 Nc3 Nc6 | Develops and waits. White can choose Bc4, f4 or Nf3.
+e4 e5 Nc3 Nf6 | The best square for the knight, preparing ...d5, the move that answers f4.
+e4 e5 d4 exd4 | Takes the pawn. White must now spend time winning it back.
+e4 e5 f4 exf4 | Accepts. Black is a pawn up and White gets the centre and the f-file.
+e4 e5 f4 exf4 Nf3 | Stops the check on h4 and prepares d4 with an attack on f4.
+e4 c5 Nf3 | Prepares d4. Developing the knight first means it can recapture there.
+e4 c5 Nc3 | Protects e4 and often leads to the Closed Sicilian, with g3 and a kingside attack instead of d4.
+e4 c5 c3 | Prepares d4 with a pawn recapture, so White keeps two centre pawns.
+e4 c5 Bc4 | Aims at f7, but Black can blunt the bishop with ...e6 and gain time with ...d5 or ...b5.
+e4 c5 d4 | Opens the centre at once. After the trade White usually offers a pawn with c3.
+e4 c5 f4 | Goes straight for a kingside attack. Black's best reaction is a quick ...d5.
+e4 c5 d4 cxd4 | Takes a centre pawn for a side pawn, which is what the Sicilian is about.
+e4 c5 Nc3 Nc6 | Covers d4, the square Black wants to own in the Closed Sicilian.
+e4 c5 Bc4 Nc6 | Develops and covers d4. ...e6 will follow to shut the bishop's diagonal.
+e4 c5 Nf3 d6 | Stops e5, so that ...Nf6 can hit e4 in peace. It is the way to the Najdorf and the Dragon.
+e4 c5 Nf3 Nc6 | Develops and presses on d4. White can choose the Open Sicilian or pin with Bb5.
+e4 c5 Nf3 e6 | Keeps d5 under control and opens the f8 bishop. Black can choose a setup later.
+e4 c5 Nf3 d6 d4 | Opens the centre. White gives a centre pawn for fast development and space.
+e4 c5 Nf3 Nc6 d4 | Opens the centre while White is ahead in development.
+e4 c5 Nf3 e6 d4 | Opens the centre. White gets quick development, Black gets the extra centre pawn.
+e4 c5 Nf3 d6 d4 cxd4 | The basic Sicilian deal: a c-pawn for the d-pawn, and a half-open c-file for Black's rook.
+e4 c5 Nf3 Nc6 d4 cxd4 | The basic Sicilian deal: a c-pawn for the d-pawn, and a half-open c-file for Black's rook.
+e4 c5 Nf3 e6 d4 cxd4 | The basic Sicilian deal: a c-pawn for the d-pawn, and a half-open c-file for Black's rook.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 | The knight stands well in the centre. Taking with the queen would let ...Nc6 gain time.
+e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 | The knight takes the centre. White is ahead in development and has more space.
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 | The knight takes the centre. White is ahead in development and has more space.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 | Attacks e4 before White can play c4. White must now block the c-pawn with Nc3.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 | Protects e4 and develops. White now has the standard Open Sicilian setup.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 | The Najdorf. It keeps pieces out of b5 and prepares ...e5 or ...b5.
+e4 c5 Nf3 Nc6 Bb5 | The Rossolimo. White may damage Black's pawns on c6 and avoids the main theory.
+e4 c5 Nf3 Nc6 Bc4 | Aims at f7, but after ...e6 the bishop has little to do. d4 is more testing.
+e4 e6 d4 | Takes the full centre, since Black has allowed it.
+e4 e6 Nf3 | Develops and keeps the choice. Black can still play ...d5.
+e4 e6 Nc3 | Protects e4 in advance. After ...d5 and d4 the game becomes a normal French.
+e4 e6 d4 d5 | Challenges e4. White must decide: protect it, push it or trade it.
+e4 e6 d4 d5 e5 | Gains space and drives a wedge into Black's kingside. The base of the chain on d4 becomes the target.
+e4 e6 d4 d5 exd5 | Trades and gives Black an easy game, because the c8 bishop is suddenly free.
+e4 e6 d4 d5 Nc3 | Protects e4 with a natural move and keeps the tension. Black can pin with ...Bb4 or attack with ...Nf6.
+e4 e6 d4 d5 e5 c5 | Hits d4, the base of White's chain. This is Black's key move in every closed French.
+e4 e6 d4 d5 e5 c5 c3 | Protects d4 with a pawn, so White can recapture and keep the chain.
+e4 e6 d4 d5 exd5 exd5 | Recaptures and opens the diagonal for the c8 bishop, Black's usual problem piece.
+e4 e6 Nf3 d5 exd5 | Gives Black an easy version of the Exchange French.
+e4 c6 d4 | Takes the full centre before Black hits it.
+e4 c6 Nf3 | Develops first. White often follows with Nc3, the Two Knights.
+e4 c6 Nc3 | Protects e4 before ...d5 arrives.
+e4 c6 d4 d5 | Challenges e4 with a pawn that c6 supports, so Black keeps a pawn in the centre after a trade.
+e4 c6 Nf3 d5 | Challenges e4 while a pawn supports d5.
+e4 c6 Nc3 d5 | Challenges e4 while a pawn supports d5.
+e4 c6 d4 d5 e5 | Gains space. Unlike the French, Black can still bring the c8 bishop out first.
+e4 c6 d4 d5 exd5 | Clears the centre. Plans depend on what White does next: Bd3 for calm play, c4 for sharp play.
+e4 c6 d4 d5 exd5 cxd5 | Takes back with the c-pawn and keeps a firm hold on e4. Black also gets the half-open c-file.
+e4 c6 Nf3 d5 exd5 cxd5 | Takes back with the c-pawn, which keeps a pawn in the centre.
+e4 c6 d4 d5 Nc3 | Protects e4 and develops. Black normally trades to free the bishop.
+e4 c6 d4 d5 Nc3 dxe4 | Gives up the centre pawn so that the c8 bishop can come to f5 with tempo.
+e4 c6 d4 d5 Nc3 dxe4 Nxe4 | Wins the pawn back and centralises the knight, where Black will try to attack it.
+e4 c6 d4 d5 e5 Bf5 | Brings the bishop out before ...e6 closes the door. This is what the French player can never do.
+e4 c6 d4 d5 e5 c5 | Hits d4 immediately. Black has used two moves on the c-pawn but breaks White's centre early.
+e4 d5 exd5 | The only way to test the opening. Now Black must recapture with the queen or play ...Nf6.
+e4 d5 e5 | Lets Black off easily: the c8 bishop is free and ...c5 comes next.
+e4 d5 exd5 Qxd5 | Wins the pawn back, but the queen will be chased.
+e4 d5 exd5 Nf6 | Avoids an early queen move. Black will win back d5 with the knight.
+e4 d5 exd5 Qxd5 Nc3 | Develops with an attack on the queen, so White gains a move.
+e4 d5 exd5 Qxd5 Nf3 | Develops and keeps Nc3 in reserve. It stops ...Qe5+.
+e4 d5 exd5 Qxd5 Nc3 Qa5 | Keeps the queen active and pins the knight if the d-pawn moves.
+e4 d5 exd5 Qxd5 Nc3 Qd8 | Goes home. It is solid, but White is clearly ahead in development.
+e4 d6 d4 | Takes the full centre, since Black has allowed it.
+e4 d6 d4 Nf6 | Attacks e4 and nudges White to block the c-pawn with Nc3.
+e4 d6 d4 Nf6 Nc3 | Protects e4 with a developing move.
+e4 g6 d4 | Takes the full centre, since Black has allowed it.
+e4 g6 d4 Bg7 | The bishop starts pressing on d4, the point Black's whole setup aims at.
+e4 b6 d4 Bb7 | Attacks e4. White should protect it with a piece and keep the big centre.
+e4 Nf6 e5 | Accepts the challenge and gains space by chasing the knight.
+e4 Nf6 e5 Nd5 | The knight sits in the centre and waits to be chased again by c4 or d4.
+d4 d5 Bf4 | The London bishop comes out before e3 shuts it in. White wants the same solid setup every game.
+d4 d5 Nf3 | Develops and keeps c4, Bf4 and e3 all available.
+d4 d5 e3 | Solid but slow: the c1 bishop is shut in. White often continues with Bd3 and f4 or c3.
+d4 d5 Nc3 | Fights for e4 but blocks the c-pawn, so the c4 break is gone.
+d4 d5 Nf3 Nf6 | Covers e4 and develops. Black keeps all setups open.
+d4 d5 Bf4 Nf6 e3 | Protects d4 and opens the f1 bishop. The f4 bishop is already outside the pawn chain.
+d4 Nf6 Bf4 | A London move order. White does not mind which setup Black picks.
+d4 e5 dxe5 | Takes the pawn. White should now develop and avoid holding it at all costs.
+d4 e5 dxe5 Nc6 | Attacks e5. White answers Nf3, and then watches out for ...Qe7 with ...Qb4+.
+e4 e5 Nf3 Nc6 Bc4 Bc5 b4 | The Evans Gambit. White gives a wing pawn to pull the bishop away and win time for c3 and d4.
+e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 | Accepts the pawn. The price is time, because c3 will hit the bishop and d4 comes with force.
+e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Bc5 d4 | This is what the pawn was for: White has the full centre and gains another move by hitting the bishop.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 | Prepares d4 with a pawn behind it, so that White can recapture on d4 and own the centre.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 | Attacks e4 at the right moment. White has to protect the pawn or open the centre at once.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 O-O | Gets the king safe and keeps ...d5 possible, because the rook can back up e5 from e8.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 | Protects e5 for good and opens the c8 bishop. Both sides now build up slowly behind their pawns.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 O-O O-O | Both kings are safe. White's usual build-up is Re1, Nbd2 and Nf1, with d4 held back until it works.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 | Black must take, since d4 attacks both the bishop and e5.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 | Protects e5 but leaves e4 alone, so White can play d4 for free.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 | Takes the centre with an attack on the bishop. This is what c3 prepared, and Black did nothing to stop it.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 | White has two pawns side by side in the centre, and the c5 bishop has to move again.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 h6 | Stops Ng5 and Bg5, but costs a move while White is about to open the centre.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 h6 d4 | The best answer to a slow move is to open the centre. White does it with an attack on the bishop.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 h6 d4 exd4 | Black has to give up the centre, because both the bishop and e5 were attacked.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 h6 d4 exd4 cxd4 | Recaptures with the pawn, which is why c3 was played. The pawns on d4 and e4 now control the centre.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 h6 d4 exd4 cxd4 Bb4+ | Saves the bishop with check. White can block and develop in one move.
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 h6 d4 exd4 cxd4 Bb4+ Nc3 | Blocks the check with a developing move. Black has no knight on f6 yet, so e4 is not under pressure.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ | Saves the bishop with check, so Black has no time to take it.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 | Blocks with a pawn and hits the bishop. Black gives up a pawn to get ahead in development.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 | Takes the pawn and attacks b7. White will be a pawn up while Black gets quick development.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 | Takes back and attacks the bishop on b5, which wins Black another move for the lost pawn.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4 c3 | Asks the knight on d4 to leave at once. White keeps the extra pawn while Black looks for tricks.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 | Black must take, since the queen and the rook were both attacked. Now the king has to walk in front of its own army.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 | Develops to the active diagonal and prepares to castle. Both sides have protected their centre pawn.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 | A modest square, but a safe one: the bishop guards g5 and Black castles next.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O | Castles first and keeps every plan open. Re1, c3 and a later d4 are White's usual build-up.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 | Opens the centre early. It frees Black's pieces but leaves e5 harder to defend.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 | Takes, because the pawn on e5 has lost its support and becomes a target.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 Nxd5 | Wins the pawn back with a central knight. Black must now watch e5, which Re1 will attack.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 Nxd5 O-O | Gets the king safe before Re1 puts pressure on e5.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 h6 | Rules out Ng5 for good. White gets a free move to build the centre.
+e4 e5 Nf3 Nc6 Bc4 d6 | Protects e5 but shuts in the f8 bishop. White can take space with d4 or c3.
+e4 e5 Nf3 Nc6 Bc4 h6 | Stops Ng5 before it is a threat. It does not develop anything, so White should open the centre.
+e4 e5 Nf3 Nc6 Bc4 h6 d4 | Punishes the lost move. White is ahead in development, and open positions reward that.
+e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 | Black takes, because protecting e5 with ...d6 would leave a cramped position.
+e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 | Wins the pawn back and puts a knight in the centre. White has more space and faster development.
+e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 | The trade brings White's queen to a strong square, because no black knight is left to chase it.
+e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 | The queen is safe in the centre now that the c6 knight is gone, and it looks straight at g7.
+e4 e5 Nf3 Nc6 Bb5 Bc5 | Develops actively before ...Nf6. White can answer with c3 and d4, gaining time on this bishop.
+e4 e5 Nf3 Nc6 Bb5 Bc5 O-O | Castles and gets ready for c3 and d4.
+e4 e5 Nf3 Nc6 Bb5 Nd4 | Bird's Defence. Black trades the attacked knight instead of defending it.
+e4 e5 Nf3 Nc6 Bb5 Nd4 Nxd4 | Takes, since retreating would let Black trade on f3 comfortably.
+e4 e5 Nf3 Nc6 Bb5 Nd4 Nxd4 exd4 | Recaptures. The pawn on d4 takes c3 from White's knight, but it may become weak later.
+e4 e5 Nf3 Nc6 Bb5 Nd4 Nxd4 exd4 O-O | Castles first. White will play d3 and then c3 or f4 to work against the d4 pawn.
+e4 e5 Nf3 Nc6 Bb5 Nf6 | The Berlin. Black attacks e4 instead of asking the bishop a question.
+e4 e5 Nf3 Nc6 Bb5 Nf6 O-O | Lets Black take on e4, because Re1 or d4 will win the pawn back.
+e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Bc5 | Develops and ignores e4 for now. The bishop will be a target when White plays c3 and d4.
+e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Bc5 c3 | Prepares d4 with an attack on the bishop.
+e4 e5 Nf3 Nc6 Bb5 Nf6 O-O d6 | Protects e5 solidly. Black is a little cramped and will break the pin with ...Bd7.
+e4 e5 Nf3 Nc6 Bb5 Nf6 O-O d6 Re1 | Protects e4 with the rook, which frees White to play c3 and d4.
+e4 e5 Nf3 Nc6 Bb5 Nge7 | Protects c6 with a second knight so that Black keeps a sound pawn structure. It blocks the f8 bishop for now.
+e4 e5 Nf3 Nc6 Bb5 Nge7 O-O | Castles. With no pressure on e4, White can calmly prepare c3 and d4.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 | Keeps the bishop and the pressure on c6. Black can chase it with ...b5 only by loosening the queenside.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 | Attacks e4 and prepares to castle.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O | Castles and leaves e4 to look after itself: if Black takes it, d4 opens the centre against the black king.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 | Prepares to castle and closes the e-file, so ...Nxe4 is now a real idea.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 | Protects e4. Now White really does want to take on c6 and then e5.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 | Pushes the bishop off the knight, so e5 is no longer in danger.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 | The bishop moves to the diagonal towards f7, where it is even more active.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 | Protects e5 and opens the c8 bishop. This is the start of the Closed Ruy Lopez.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 | Prepares d4 and gives the bishop a home on c2 if ...Na5 attacks it.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O | Both kings are safe. White will usually stop ...Bg4 with h3 before playing d4.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 | Chases the bishop straight away. It relieves c6 but gives White targets on the queenside.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 | Steps back to the diagonal towards f7, the same one as in the Italian, but with Black's queenside loosened.
+e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 | Gives the bishop for the knight in order to double Black's pawns. White plays for a better endgame.
+e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 | Taking with the d-pawn opens lines for the queen and the c8 bishop. Nxe5 is then met by ...Qd4.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 | Opens the centre while Black is tied up. The pinned knight cannot take on d4.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 | Breaks the pin, so the threat to e5 is under control again.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 exd4 | Gives up the centre to relieve the pressure on e5.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 exd4 Nxd4 | Recaptures with a second attacker on the pinned c6 knight.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 exd4 Nxd4 Bd7 | Protects c6 and breaks the pin in one move.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 exd4 Nxd4 Bd7 Nc3 | Develops and protects e4. White has more space and an easy game.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 | The Scotch Gambit. White leaves the pawn on d4 and develops with an eye on f7.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 | The most reliable reply: Black develops and attacks e4 instead of holding on to d4.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 | Protects d4 and develops. After c3 the game becomes an Italian with an open centre.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 d6 | Solid but passive. White simply takes the pawn back and has more space.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 d6 Nxd4 | Wins the pawn back with a better centre and quicker development.
+e4 e5 Nc3 Bc5 | Develops and watches g1 and d4. White can go Bc4 or Nf3, or try f4.
+e4 e5 Nc3 Nc6 Bc4 | Develops towards f7 and keeps f4 available, since no knight on f3 is in the way.
+e4 e5 Nc3 Nc6 Bc4 Bc5 | Copies White. The bishop leaves g7 without cover, which is what Qg4 tries to use.
+e4 e5 Nc3 Nc6 Bc4 Nf6 | Develops and controls g4 and d5. Black is ready to castle after ...Bc5.
+e4 e5 Nc3 Nc6 Bc4 Nf6 d3 | Protects e4 and the bishop, and prepares f4 or Bg5.
+e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 | A natural, active square. The knight on f6 can now be pinned by Bg5.
+e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 Bg5 | Pins the knight that guards d5, so Nd5 becomes a strong follow-up.
+e4 e5 Nc3 Nf6 Bc4 | Aims at f7 and controls d5, which makes Black's freeing move ...d5 harder.
+e4 e5 Nc3 Nf6 Bc4 Bc5 | Develops and prepares to castle. White keeps the option of f4 after d3.
+e4 e5 Nc3 Nf6 Bc4 Bc5 d3 | Supports the centre and opens the c1 bishop, with f4 or Nf3 to follow.
+e4 e5 Nc3 Nf6 f4 | The Vienna Gambit. White hits e5 and wants the f-file for the rook.
+e4 e5 Nc3 Nf6 f4 d5 | The best answer. Black strikes back in the centre before White's attack starts.
+e4 e5 Nc3 Nf6 f4 d5 fxe5 | Takes and attacks the f6 knight.
+e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 | Wins the pawn back and plants the knight in the centre. White will try to remove it with Nf3, d3 or Qf3.
+e4 e5 Nc3 Nf6 f4 exf4 e5 | The reason why taking on f4 is wrong here: the knight is attacked and has no good square.
+e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 | Pins the e-pawn to the king to save the knight for one move.
+e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 | Breaks the pin, so the attack on the f6 knight is real again.
+e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 | The knight goes all the way home. White is far ahead in development and has the centre.
+d4 d5 c4 | The Queen's Gambit. White offers a side pawn to pull Black's d-pawn out of the centre.
+d4 d5 c4 e6 | Supports d5 with a pawn, so Black can recapture there. The c8 bishop is shut in for now.
+d4 d5 c4 c6 | The Slav. It supports d5 and keeps the c8 bishop's diagonal open.
+d4 d5 c4 dxc4 | Takes the pawn. Black gives up the centre for a while and will hit back with ...c5 or ...e5.
+d4 d5 c4 Bf5 | Develops the bishop early, but leaves b7 and d5 without enough support.
+d4 d5 c4 Nc6 | The Chigorin. Black uses pieces instead of pawns against the centre and blocks the c-pawn.
+d4 d5 c4 Nc6 Nc3 | Adds pressure to d5 and develops. Black must decide what to do about the attacked pawn.
+d4 d5 c4 Nf6 | Protects d5 with a piece. After White trades, the knight will be chased by a pawn.
+d4 d5 c4 Nf6 cxd5 | Takes, because Black cannot recapture with a pawn.
+d4 d5 c4 Nf6 cxd5 Nxd5 | Wins the pawn back, but the knight will be driven away when White plays e4.
+d4 d5 c4 Nf6 cxd5 Nxd5 Nf3 | Stops ...e5 first and only then prepares e4, so the centre comes without tricks.
+d4 d5 c4 c6 Nf3 | Develops and keeps an eye on e5. White can still choose between Nc3 and e3.
+d4 d5 c4 c6 Nf3 Nf6 | Develops and protects d5 again. Black may now take on c4 and try to hold the pawn with ...b5.
+d4 d5 c4 c6 Nf3 Nf6 Nc3 | Adds pressure to d5 and prepares e4.
+d4 d5 c4 e6 Nc3 | Attacks d5 a second time and prepares e4.
+d4 d5 c4 e6 Nc3 Nf6 | Develops and protects d5 again. This also holds back e4.
+d4 d5 c4 e6 Nc3 Nf6 Bg5 | Pins the knight that protects d5. The pressure on that pawn grows.
+d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 | Breaks the pin and prepares to castle.
+d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 | Supports d4 and opens the f1 bishop. The c1 bishop is already outside the pawns, so nothing is shut in.
+d4 d5 c4 e6 Nc3 Nf6 cxd5 | The Exchange. White fixes the structure and can later attack it with b4 and b5.
+d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 | Takes back with the pawn, which frees the c8 bishop and gives Black the half-open e-file.
+d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 | Pins the knight that guards d5 and brings the bishop out before e3.
+d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 | Breaks the pin and prepares to castle.
+d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 | Makes d5 rock solid. Black will develop with ...Be7 and ...Nbd7.
+d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 | Supports d4 and lets the f1 bishop go to d3, its best square in this structure.
+d4 d5 c4 e6 Nc3 c6 | Supports d5 twice. Black keeps ...dxc4 followed by ...b5 in reserve.
+d4 d5 c4 e6 Nc3 c6 Nf3 | Develops. White must stay ready for ...dxc4 and ...b5.
+c4 Nf6 Nc3 | Controls d5 and prepares e4, which would give White a big centre.
+c4 Nf6 Nc3 e6 | Prepares ...d5 or ...Bb4. White can use the moment to take space with e4.
+c4 Nf6 Nc3 e6 e4 | Takes the centre and threatens e5, which would chase the knight.
+c4 c5 | Mirrors White and fights for d4. The game often stays symmetrical for a while.
+c4 c5 Nc3 | Develops and controls d5, the square the English is about.
+c4 c5 Nc3 Nc6 | Controls d4 in return. The positions stay symmetrical.
+c4 c5 Nc3 Nc6 g3 | Sends the bishop to g2, where it adds another piece to the fight for d5.
+c4 c5 Nf3 | Develops and prepares d4, the way to break the symmetry.
+c4 c5 Nf3 Nc6 | Makes d4 harder and develops.
+c4 d5 | Challenges the c-pawn, but after the trade Black loses time with the recapture.
+c4 d5 cxd5 | Trades a side pawn for a centre pawn. The black queen or knight will be chased after taking back.
+c4 e5 Nc3 | Takes control of d5 and develops. White now plays a Sicilian with an extra move.
+c4 e5 Nc3 Nf6 | Develops and prepares ...d5, which would open the centre in Black's favour.
+c4 e5 Nc3 Nf6 Nf3 | Attacks e5, so Black has to defend instead of playing ...d5.
+c4 e5 Nc3 Nf6 Nf3 Nc6 | Protects e5. This is the English Four Knights, with a fight around d4, d5 and e4.
+c4 e5 Nc3 Nc6 | Develops and covers d4. ...f5 or ...Nf6 can follow.
+c4 e6 | Prepares ...d5 with a pawn behind it.
+c4 e6 Nf3 | Develops and keeps the choice between d4 and g3.
+e4 d5 Nf3 | Ignores the attack and offers the pawn. It is a surprise weapon more than a sound gambit.
+e4 d5 Nf3 dxe4 | Takes the pawn and attacks the knight.
+e4 d5 Nf3 dxe4 Ng5 | Hits e4 and eyes f7. White hopes to win the pawn back with quick development.
+e4 d5 Nf3 dxe4 Ng5 Bf5 | Protects the extra pawn and develops. Watch f7, which g4 and Bc4 will try to reach.
+e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 | Develops and prepares d4 and Bc4. White uses the moves gained from chasing the queen.
+e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 | Develops towards the centre and prepares ...c6, which gives the queen a way back.
+e4 d5 exd5 Qxd5 Nf3 Bg4 | Pins the knight before White has a chance to chase the queen.
+e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 | Breaks the pin and prepares to castle.
+e4 d5 exd5 Qxd5 d4 | Takes the centre, but leaves d4 as a target for the queen and the c6 knight.
+e4 d5 exd5 Qxd5 d4 Nc6 | Develops and attacks d4 a second time.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 h3 | Stops ...Bg4 and ...Ng4. White plans a slow build-up and does not want the f3 knight pinned.
+e4 e5 f4 Nc6 | Defends e5 and develops instead of taking. White keeps the tension with Nf3.
+e4 e5 f4 Nc6 Nf3 | Attacks e5 again and stops ...Qh4+, the check that every King's Gambit player has to watch.
+e4 e5 f4 Nc6 Nf3 exf4 | Takes one move late. White already has the knight on f3, so d4 follows at once.
+e4 e5 f4 Nc6 Nf3 exf4 d4 | Takes the whole centre and attacks f4 with the c1 bishop.
+e4 e5 f4 d5 | The Falkbeer. Black answers the wing attack in the centre and offers a pawn for quick play.
+e4 e5 f4 d5 exd5 | Takes with the e-pawn. Taking on e5 instead would allow ...Qh4+.
+e4 e5 f4 exf4 Nf3 Nf6 | Develops and attacks e4. White can chase the knight with e5 or protect the pawn.
+e4 e5 f4 exf4 Nf3 Bc5 d4 | Closes the bishop's diagonal with gain of time and claims the centre.
+d4 Nf6 Bf4 c5 | Hits d4 before White has built the pyramid of pawns on c3, d4 and e3.
+d4 Nf6 Bf4 c5 e3 | Protects d4 so that a trade can be answered with exd4.
+d4 Nf6 Bf4 d6 | Prepares ...e5, which would win time against the bishop. White should keep e5 covered.
+d4 Nf6 Bf4 d6 Nf3 | Stops ...e5 for now. If the bishop is attacked by ...Nh5, it can step back to g3 or g5.
+d4 Nf6 Bf4 e6 | Flexible. Black keeps ...d5, ...b6 and ...c5 in hand.
+d4 Nf6 Bf4 e6 e3 | Builds the London pyramid now that the bishop is outside it.
+d4 Nf6 Bf4 e6 e3 d5 | Takes a firm share of the centre and returns to the main lines of the London.
+d4 Nf6 Bf4 e6 e3 c5 c3 | Completes the pyramid. d4 is so well protected that Black's pressure leads nowhere quickly.
+d4 Nf6 Bf4 g6 | Heads for a King's Indian setup, where the g7 bishop looks at d4.
+d4 Nf6 Bf4 g6 Nf3 Bg7 | Completes the fianchetto and prepares to castle.
+d4 Nf6 Bf4 g6 Nf3 Bg7 e3 | Supports d4 and frees the f1 bishop. h3 will give the f4 bishop a place to hide.
+d4 Nf6 Bf4 g6 Nf3 Bg7 e3 O-O | Castles and keeps the pawns flexible. ...d6 followed by ...Nbd7 and ...e5 is the usual plan.
+d4 d5 Bf4 Bf5 | Copies White. The bishop leaves b7 behind, so c4 and Qb3 become interesting.
+d4 d5 Bf4 Bf5 e3 | Opens the f1 bishop, which can offer a trade on d3, and gets c4 ready.
+d4 d5 Bf4 Nc6 | Develops but blocks the c-pawn, the pawn Black normally uses to hit d4.
+d4 d5 Bf4 Nc6 e3 | Protects d4. White will add Nf3 and c3 and keep a grip on e5.
+d4 d5 Bf4 c5 | Hits d4 straight away. White can calmly support it with e3.
+d4 d5 Bf4 c5 e3 | Protects d4 with a pawn. If Black trades, exd4 opens the e-file for White.
+d4 d5 Bf4 c5 e3 Nc6 | Adds a second attacker to d4. ...Qb6 may follow with pressure on b2 as well.
+d4 d5 Bf4 c5 e3 Nc6 c3 | Protects d4 a second time and gives the queen c2 or b3 against ...Qb6.
+d4 d5 Bf4 Nf6 | Develops the knight to its best square and controls e4.
+d4 d5 Bf4 Nf6 e3 c5 | The most testing plan: Black hits d4 before White is fully set up.
+d4 d5 Bf4 Nf6 e3 c5 c3 | Builds the pyramid. The bishop on f4 and the pawns on c3, d4 and e3 are the London in one picture.
+d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 | Adds pressure to d4 and supports ...Qb6 or ...e5.
+e4 c5 c3 Nc6 | A natural move, but it does not test c3. White gets the centre that c3 was preparing.
+e4 c5 c3 Nc6 d4 | Takes the centre at once. This is the reason c3 was played.
+e4 c5 c3 Nc6 d4 cxd4 | Trades first. Now ...d5 will be needed to stop White's pawns from rolling forward.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 | Recaptures with the pawn: two centre pawns side by side, just as planned.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 | Hits the centre before it advances. It is Black's best chance to equalise.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 | Trades and draws the black queen out early.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 | The queen presses on d4. It cannot be hit by Nc3 without some thought, because ...Qxd4 is in the air.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 | Protects d4 and develops, so that Nc3 becomes a real threat to the queen.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 | Pins the knight that protects d4, so the pressure on that pawn grows.
+e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Be2 | Breaks the pin and prepares to castle. The pawn on d4 is safe enough for now.
+e4 c5 c3 Nf6 | Attacks e4 at once, because the c3 pawn takes the best square from White's knight.
+e4 c5 c3 Nf6 e5 | Pushes the knight and gains space. The knight will settle on d5, where no quick Nc3 can hit it.
+e4 c5 c3 Nf6 e5 Nd5 | The best square. Black hopes that the pawn on e5 will become a target.
+e4 c5 c3 Nf6 e5 Nd5 d4 | Builds the big centre and opens the c1 bishop.
+e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 | Trades to open the c-file and to give the d4 pawn, or e5, more to worry about.
+e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 | Develops first and takes back on d4 later. It keeps the queen from being chased.
+e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 | Attacks e5 and covers d4. The pawn on d4 is not worth defending at the cost of time.
+e4 c5 c3 d5 | Uses the moment: after the trade the queen is safe on d5, because c3 is occupied.
+e4 c5 c3 d5 exd5 | Takes, which is better than pushing past, and brings the queen out.
+e4 c5 c3 d5 exd5 Qxd5 | The queen stands well here, since White cannot play Nc3 yet.
+e4 c5 c3 e5 | Stops d4 but gives up control of d5, a hole that White's bishop will use.
+e4 c5 c3 e5 Nf3 | Attacks e5 and gets ready for Bc4 with a strong grip on d5.
+e4 c5 c3 e6 | Prepares ...d5 with a pawn behind it. The game often turns into a French.
+e4 c5 c3 e6 d4 | Takes the centre while Black has allowed it.
+e4 c5 c3 e6 d4 cxd4 cxd4 | Recaptures with the pawn and keeps a full centre.
+e4 e6 d4 d5 e5 c5 c3 Nc6 | Adds a second attacker to d4. The whole game will turn around that pawn.
+e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 | Protects d4 again and develops. The base of the chain needs all the support it can get.
+e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 cxd4 | Releases the tension early, which gives White the c3 square for the knight.
+e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 cxd4 cxd4 | Keeps the chain. White can now develop naturally with Nc3.
+e4 e6 d4 d5 e5 c5 c3 cxd4 | Trades before building pressure. White gets c3 for the knight in return.
+e4 e6 d4 d5 e5 c5 c3 cxd4 cxd4 | Keeps the chain and frees c3 for the knight.
+e4 c6 Bc4 | Aims at f7, but the bishop runs into ...d5, the move Black wants to play anyway.
+e4 c6 Bc4 d5 | Hits the bishop and e4 at the same time.
+e4 c6 Bc4 d5 exd5 | Takes to save the bishop from having to move right away.
+e4 c6 Bc4 d5 exd5 cxd5 | Recaptures, keeps a centre pawn and attacks the bishop.
+e4 c6 Bc4 d5 exd5 cxd5 Bb3 | Steps back and keeps looking at d5. Black has gained a move.
+e4 c6 Bc4 d5 exd5 cxd5 Bb3 Nc6 | Develops and prepares to take more space. Black already has an easy game.
+e4 c6 Nc3 d5 exd5 | Trades before Black can push past or take on e4.
+e4 c6 Nc3 d5 exd5 cxd5 | Takes back towards the centre. ...d4 is now possible, hitting the c3 knight.
+e4 c6 Nf3 d5 e5 | Gains space, but the pinning move ...Bg4 is now easy for Black.
+e4 c6 Nf3 d5 e5 Bg4 | Brings the problem bishop out and pins the knight that supports d4 and e5.
+e4 c6 Nf3 d5 exd5 | Clears the centre and leads to calm play.
+e4 c6 Nf3 d5 exd5 cxd5 d4 | Fixes the d5 pawn and opens the c1 bishop. It is now an Exchange Caro-Kann.
+e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6 | Develops, presses on d4 and prepares ...Bg4.
+e4 c6 d4 d5 e5 Bf5 Nf3 | The Short setup: quiet development, Be2 and castling, while the centre holds Black back.
+e4 c6 d4 d5 e5 Bf5 Nf3 e6 | Supports d5 now that the bishop is already outside. ...c5 is the next goal.
+e4 e6 Bc4 | Aims at f7, but the pawn on e6 blunts it and ...d5 will hit it.
+e4 e6 Bc4 d5 | Plays the French break and gains a move on the bishop.
+e4 e6 Bc4 d5 exd5 | Trades so that the bishop does not have to retreat yet.
+e4 e6 Bc4 d5 exd5 exd5 | Takes back, attacks the bishop and frees the c8 bishop.
+e4 e6 Bc4 d5 exd5 exd5 Bb3 | Retreats and keeps d5 in view. Black has gained time.
+e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6 | Protects d5 and develops. ...Bd6 and castling come next.
+e4 e6 Nc3 d5 | Challenges e4. After d4 the game is a normal French.
+e4 e6 Nf3 d5 | Challenges e4 right away, exactly as in the main lines.
+e4 e6 Nf3 d5 e5 | Closes the centre. Black hits back with ...c5, and White has not yet played d4.
+e4 e6 Nf3 d5 e5 c5 | Stops White from getting an easy d4 and takes space on the queenside.
+e4 e6 Nf3 d5 exd5 exd5 | Recaptures and frees the c8 bishop.
+e4 e6 Nf3 d5 exd5 exd5 d4 | Fixes the d5 pawn. The position is symmetrical, with one open file.
+e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 | Develops, protects d5 and prepares ...Bd6 with castling.
+e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bd3 | Puts the bishop on its best diagonal, towards h7, and prepares to castle.
+e4 e6 d3 | Heads for a King's Indian Attack with Nd2, Ngf3 and g3.
+e4 e6 d3 d5 | Takes the centre that White has left free.
+e4 e6 f4 | Grabs space on the kingside but leaves the centre to Black, who plays ...d5.
+e4 e6 f4 d5 | Hits e4 at once. After e5 Black gets a good French with ...c5.
+e4 e6 d4 d5 Nd2 | The Tarrasch. It protects e4 without allowing ...Bb4, but blocks the c1 bishop for a moment.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 | The sharpest line. It puts pressure on f6 and prepares f4 with long castling.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 | A calm system: White castles short and fights for d5.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4 | Aims at e6 and f7. Black answers with ...e6 and gains time with ...b5.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 | The Dragon. The bishop will go to g7 and work along the long diagonal towards c3 and b2.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 | Supports d4 and prepares Qd2, the first step of the Yugoslav Attack.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 | Stops ...Ng4, supports e4 and prepares Qd2, long castling and h4.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O | Castles into the storm, because Black's own attack on the c-file will be just as fast.
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 | Prepares long castling and Bh6, which trades off the bishop that guards Black's king.
+e4 e5 Nf3 Nc6 Bb5 Nf6 d3 | Protects e4 and avoids the Berlin endgame. White plays for a slow squeeze.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Nc3 | Natural, but it allows a small trick: ...Nxe4 followed by ...d5 forks bishop and knight.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Nc3 Nxe4 | Takes the pawn because ...d5 will win the piece back with a good centre.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Nc3 Nxe4 Nxe4 d5 | The point: the pawn forks the bishop and the knight.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 | Attacks f7 twice. Black has to block the bishop's diagonal at once.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 | Takes and attacks the c6 knight. Now recapturing on d5 is the famous mistake.
+e4 d5 exd5 Qxd5 Nc3 Qa5 d4 | Takes the centre and opens the c1 bishop, which may later uncover an attack on the queen from d2.
+e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 | Develops and controls d5 and e4. ...c6 follows to give the queen a retreat.
+e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 | Develops and controls e5, a square White's knight often jumps to.
+e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2 | Prepares to move the knight with an attack on the queen.
+e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2 c6 | Makes a way back for the queen to c7 or d8 before the discovered attack comes.
+d4 d5 c4 e6 Nf3 Nf6 | Develops and protects d5. White can choose Nc3, g3 or Bg5.
+d4 d5 c4 c6 Nc3 | Attacks d5 again. Black can develop, or take on c4 and try to keep the pawn.
+d4 d5 c4 c6 Nc3 Nf6 | Protects d5 and controls e4. The c8 bishop still has an open road.
+d4 d5 c4 c6 cxd5 | The Exchange Slav. White removes the tension and plays for a small, safe edge.
+d4 d5 c4 c6 cxd5 cxd5 | Recaptures. The position is symmetrical and the c-file is open for both sides.
+d4 d5 c4 c6 cxd5 cxd5 Nc3 | Develops and attacks d5. In symmetrical positions the extra move matters.
+d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 | Protects d5 and develops.
+d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Bf4 | Brings the bishop out before e3 and controls e5.
+d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 | Develops and controls e5. Bf4 comes next.
+d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 Nc6 | Completes the mirror. Both sides will bring their bishops outside the pawns.
+d4 d5 c4 c6 Nf3 Nf6 e3 | Protects c4 but shuts in the c1 bishop. Black can now play ...Bf5 comfortably.
+d4 Nf6 Nf3 | Develops and stops ...e5. White can still choose c4, Bf4 or Bg5.
+d4 Nf6 Nf3 g6 | Prepares ...Bg7 and ...O-O, a setup that works against almost anything White plays.
+d4 Nf6 Nf3 g6 Bf4 | The London against the King's Indian setup. The bishop watches e5, the square Black wants.
+d4 Nf6 Nf3 g6 Bf4 Bg7 e3 O-O Bd3 | Aims at the kingside, although the pawn on g6 blunts this diagonal.
+d4 Nf6 c4 | Takes space on the queenside and controls d5. Nc3 and e4 are coming.
+d4 Nf6 c4 g6 | Prepares ...Bg7. Black lets White build the centre and will attack it afterwards.
+d4 Nf6 c4 e6 | Opens the f8 bishop and prepares ...Bb4 or ...d5.
+d4 Nf6 c4 g6 Nc3 | Prepares e4 with the full centre.
+d4 Nf6 c4 g6 Nc3 Bg7 | The King's Indian. Black allows e4 and will strike back with ...e5 or ...c5.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 | Takes the full centre. White has space, Black has a clear target.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 | Stops e5 and prepares ...e5 for Black.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 | The Classical setup: natural development with control of e5.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O | Gets the king safe before the fight in the centre begins.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 | Prepares to castle. Now Black strikes with ...e5.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 | The key break. White cannot win the pawn cleanly, because taking twice on e5 lets ...Nxe4 regain it.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O | Keeps the tension and gets the king safe first.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 | Presses on d4 and asks White to close the centre with d5.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 | Closes the centre. From here White plays on the queenside and Black on the kingside.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 | Develops quietly and keeps the choice between Nf3 and Bg5.
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 | The Four Pawns Attack. White takes as much space as possible, and Black must hit it with ...c5.
+d4 Nf6 c4 g6 Nf3 | Develops first and keeps g3 and Nc3 in reserve.
+d4 Nf6 c4 g6 Nf3 Bg7 | Completes the fianchetto. The bishop looks at d4 and b2.
+d4 Nf6 c4 g6 Nf3 Bg7 g3 | The Fianchetto system. White's bishop on g2 will shield the king and slow down Black's kingside play.
+d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O | Castles first. Black still chooses between ...d6 and ...d5.
+d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 | Completes the fianchetto and controls d5 and e4.
+d4 Nf6 c4 e6 Nc3 | Prepares e4, which Black can stop with ...Bb4 or ...d5.
+d4 Nf6 c4 e6 Nc3 Bb4 | The Nimzo-Indian. The pin on c3 stops e4, and Black is ready to double White's pawns.
+d4 Nf6 c4 e6 Nc3 Bb4 e3 | Supports d4 and develops the kingside. White does not fear the doubled pawns.
+d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O | Castles and waits. ...d5, ...c5 and ...b6 are all still possible.
+d4 Nf6 c4 e6 Nc3 Bb4 Qc2 | Prepares to recapture on c3 with the queen, so White keeps a healthy pawn structure.
+d4 Nf6 c4 e6 Nf3 | Avoids the Nimzo pin. Black can answer with ...b6 or ...d5.
+d4 Nf6 c4 e6 Nf3 b6 | The Queen's Indian. The bishop on b7 will help control e4.
+d4 Nf6 c4 g6 Nc3 d5 | The Grünfeld. Black gives up the centre in order to attack it.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 | Takes the chance to build a big centre with e4.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 | Takes back with the knight, which will be traded on c3 when e4 comes.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 | Takes the whole centre and attacks the knight.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 | Trades before retreating, so that White's c-pawn has to support d4.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 | Recaptures and strengthens d4. The centre is large, and it is also Black's target.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 | The bishop hits d4 through the long diagonal. ...c5 will add to the pressure.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 | Protects d4 and develops. Rb1 is a common follow-up.
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 | The thematic attack on d4. Everything in the Grünfeld points at that pawn.
+d4 Nf6 c4 g6 Nc3 d5 Nf3 | Develops and protects d4 before anything happens in the centre.
+d4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 | Develops and adds pressure to d4. Castling is next.
+d4 Nf6 c4 g6 Nc3 d5 e3 | Solid. It protects c4 and d4 but gives Black an easy game.
+d4 f5 c4 | Takes space on the queenside and controls d5. Nc3 will add to the fight for e4.
+d4 f5 c4 Nf6 | Controls e4 again, the square the Dutch is built around.
+d4 f5 c4 Nf6 Nc3 | Fights for e4 and d5.
+d4 f5 c4 Nf6 Nc3 e6 | Supports d5 and opens the f8 bishop, which can go to b4 or e7.
+d4 f5 Nf3 | Develops and controls e5.
+d4 f5 Nf3 Nf6 | Controls e4 and prepares to castle.
+d4 f5 Bf4 | The London against the Dutch. The bishop controls e5, a square ...f5 has weakened.
+d4 f5 Bf4 Nf6 | Controls e4 and develops.
+d4 f5 e3 | Quiet development. White gives Black time to set up freely.
+d4 f5 e3 Nf6 | Takes hold of e4 and prepares ...e6 or ...g6 with castling.

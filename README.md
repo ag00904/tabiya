@@ -5,8 +5,8 @@ username, get the opening moves that cost you points, and follow a course built 
 
 - **Game review.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.
-- **23 written courses**, 159 lines, with notes on the idea behind the moves. Every line has been checked with Stockfish.
-- **All openings.** 3,865 named lines in 141 openings, playable from either side.
+- **23 courses, 1,381 lines**, 13 to 14 moves deep. They cover the replies people really play, and every move of both sides comes with the idea behind it.
+- **All openings.** 3,865 named lines in 141 openings, played on to about move 12 with explanations, from either side.
 - **Training.** Learn, practise from memory, drill, time trial and puzzles. Lines come back on a spaced repetition schedule (FSRS).
 - **Analysis board** with Stockfish, named moves, playing on against the engine and saving lines to your own repertoire.
 - **PGN import**, including lichess studies with variations and comments.
@@ -27,7 +27,7 @@ npm run dev
 | `npm test` | Unit tests and course checks |
 | `npm run test:e2e` | Drives the built site in Chrome |
 | `npm run test:sync` | Tests sign-in and sync with the Firebase emulators (needs Java) |
-| `npm run check:content` | Runs every course move through Stockfish |
+| `npm run check:content` | Rechecks every taught move with a native Stockfish |
 
 ## Publish on GitHub Pages
 
@@ -57,8 +57,23 @@ Until then anyone can link any username, which only shows data that is already p
 
 ## Edit or add courses
 
-Courses are plain text in `content/`. Notes go in braces after a move and are shared by every line that
-passes through the same moves. A `?` on an opponent's move turns the rest of the line into a puzzle.
+- `content/white.txt` and `content/black.txt` hold the written lines of each course. Notes go in braces after a move and are
+  shared by every line that passes through the same moves. A `?` on an opponent's move turns the rest of the line into a puzzle.
+- `content/notes.txt` holds the ideas behind common positions, one per line, used by every course and opening that reaches them.
+- `generated/` holds what the scripts below make out of those files. The site is built from it, so run them after each edit.
+
+The scripts grow the written lines into full repertoires. They take the replies from `data/popular.json` (how often each move was
+played in about 138,000 public chess.com games, without names), pick answers that a deep Stockfish search agrees with, and
+explain each move from the board and the engine's plan. They need a native Stockfish (`apt install stockfish`, or set `STOCKFISH`
+to its path). Searches are cached in `CACHE`, so a second run is quick.
+
+```
+mkdir -p .cache
+for i in 0 1 2 3; do CACHE=.cache node scripts/extend-courses.mjs data/popular.json $i/4 & done; wait
+for i in 0 1 2 3; do CACHE=.cache node scripts/extend-openings.mjs data/popular.json $i/4 & done; wait
+npm run data
+npm run check:content
+```
 
 ## Credits and licence
 

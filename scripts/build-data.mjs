@@ -1,7 +1,8 @@
-// Builds public/data/{openings,book,courses}.json from the CC0 lichess opening names and content/*.txt.
+// Builds public/data from the CC0 lichess opening names, content/*.txt and generated/ (see README).
 import fs from 'node:fs';
 import { Chess } from 'chess.js';
-import { parseLine, posKey, slug } from '../src/chesslib.mjs';
+import { hash, posKey, slug } from '../src/chesslib.mjs';
+import { readCourses } from './lib/courses-text.mjs';
 
 fs.mkdirSync('public/data', { recursive: true });
 fs.mkdirSync('public/engine', { recursive: true });
@@ -39,43 +40,34 @@ const families = [...fams.values()].map((f) => {
   const n = f.moves.split(' ').length;
   return { id: f.id, name: f.name, lines: f.lines, moves: f.moves, ecos: e.length > 1 ? `${e[0]}–${e.at(-1)}` : e[0], side: n % 2 ? 'white' : 'black' };
 }).sort((a, b) => b.lines.length - a.lines.length);
+// Longer continuations for the named lines, with their explanations in one file per opening.
+fs.rmSync('public/data/openings', { recursive: true, force: true });
+fs.mkdirSync('public/data/openings', { recursive: true });
+for (const f of families) {
+  const g = JSON.parse(fs.readFileSync(`generated/openings/${f.id}.json`, 'utf8')), n = {};
+  for (const i of f.lines) { const k = hash(lines[i][2]), l = g.lines[k]; lines[i][3] = l.moves.slice(lines[i][2].length).trim(); n[k] = l.n; }
+  fs.writeFileSync(`public/data/openings/${f.id}.json`, JSON.stringify({ texts: g.texts, lines: n }));
+}
 fs.writeFileSync('public/data/openings.json', JSON.stringify({ lines, families }));
 fs.writeFileSync('public/data/book.json', JSON.stringify({ names, book: [...book] }));
 
-// ---- written courses
-const courses = [];
-let errors = 0;
-for (const file of ['content/white.txt', 'content/black.txt']) {
-  let c, chapter, name, noteAt;
-  fs.readFileSync(file, 'utf8').split('\n').forEach((raw, ln) => {
-    const l = raw.trim();
-    if (!l) return;
-    const rest = l.slice(1).trim();
-    if (l.startsWith('##')) chapter = l.slice(2).trim();
-    else if (l[0] === '#') {
-      const [id, title, side, level, style, first] = rest.split('|').map((s) => s.trim());
-      c = { id, name: title, side, level, style, first, blurb: '', ideas: [], lines: [], source: 'course' };
-      noteAt = {};
-      courses.push(c);
-    } else if (l[0] === '>') c.blurb = rest;
-    else if (l[0] === '-') c.ideas.push(rest);
-    else if (l[0] === '=') name = rest;
-    else {
-      try {
-        const p = parseLine(l);
-        // A note is written once per position and shared by every line that passes through it.
-        p.moves.forEach((_, i) => {
-          const k = p.moves.slice(0, i + 1).join(' ');
-          if (p.notes[i]) noteAt[k] ??= p.notes[i];
-          else if (noteAt[k]) p.notes[i] = noteAt[k];
-        });
-        c.lines.push({ id: `${c.id}/${slug(name)}`, name, chapter, ...p });
-      } catch (e) { errors++; console.error(`${file}:${ln + 1} ${name}: ${e.message}`); }
-    }
-  });
-}
-const ids = courses.flatMap((c) => c.lines.map((l) => l.id));
-if (new Set(ids).size !== ids.length) { errors++; console.error('Duplicate line ids'); }
-fs.writeFileSync('public/data/courses.json', JSON.stringify(courses));
-console.log(`${lines.length} named lines, ${families.length} families, ${book.size} book positions, ${courses.length} courses, ${ids.length} course lines`);
-if (errors) process.exit(1);
+// ---- courses: written text plus the generated repertoire around it
+fs.rmSync('public/data/notes', { recursive: true, force: true });
+fs.mkdirSync('public/data/notes', { recursive: true });
+const { courses, errors } = readCourses();
+errors.forEach((e) => console.error(e));
+let total = 0;
+const out = courses.map(({ lines: written, ...c }) => {
+  const g = JSON.parse(fs.readFileSync(`generated/courses/${c.id}.json`, 'utf8'));
+  for (const w of written) {
+    const l = g.lines.find((x) => x.id === w.id);
+    if (!l || !`${l.moves} `.startsWith(`${w.moves.join(' ')} `)) { errors.push(w.id); console.error(`${w.id} changed. Run scripts/extend-courses.mjs again.`); }
+  }
+  if (new Set(g.lines.map((l) => l.id)).size !== g.lines.length) { errors.push(c.id); console.error(`Duplicate line ids in ${c.id}`); }
+  fs.writeFileSync(`public/data/notes/${c.id}.json`, JSON.stringify({ texts: g.texts, lines: Object.fromEntries(g.lines.map((l) => [l.id, l.n])) }));
+  total += g.lines.length;
+  return { ...c, source: 'course', lines: g.lines.map(({ n, ...l }) => l) };
+});
+fs.writeFileSync('public/data/courses.json', JSON.stringify(out));
+console.log(`${lines.length} named lines, ${families.length} families, ${book.size} book positions, ${out.length} courses, ${total} course lines`);
+if (errors.length) process.exit(1);

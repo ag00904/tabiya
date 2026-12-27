@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board } from '../Board';
-import { catalogueCourse, findCourse, lib, sideOfPly } from '../data';
+import { catalogueCourse, findCourse, lib, loadNotes, sideOfPly } from '../data';
 import { dueLines, field, getData, personalCourses, recordTrial, useData } from '../store';
 import { LineTrainer, sideFor, type Mode } from '../Trainer';
 import { Empty, go, sound } from '../ui';
@@ -34,22 +34,52 @@ export function Train({ courseId, query }: { courseId: string; query: URLSearchP
   }, [courseId, mode, only]);
   if (!course || !queue.length) return <Empty title="That course does not exist"><p>It may have been deleted.</p><a className="button" href="#/courses">All courses</a></Empty>;
   const back = course.source === 'leaks' ? '#/plan' : `#/course/${encodeURIComponent(course.id)}`;
-  if (mode === 'trial') return <TimeTrial course={course} back={back} />;
-  return <Queue items={queue.map((line) => ({ course, line }))} mode={mode} back={back} title={course.name} />;
+  const tabs = <ModeTabs course={course} mode={mode} />;
+  if (mode === 'trial') return <>{tabs}<TimeTrial course={course} back={back} /></>;
+  return <>{tabs}<Queue key={mode} items={queue.map((line) => ({ course, line }))} mode={mode} back={back} title={course.name} /></>;
+}
+
+const MODES: [string, string][] = [['learn', 'Learn'], ['practice', 'Practice'], ['drill', 'Drill'], ['trial', 'Time trial']];
+function ModeTabs({ course, mode }: { course: Course; mode: string }) {
+  const data = useData();
+  const n = course.lines.filter((l) => data.cards[l.id]).length;
+  return (
+    <nav className="tabs" aria-label="Training mode">
+      {MODES.map(([m, l]) => <a key={m} href={`#/train/${encodeURIComponent(course.id)}?mode=${m}`} aria-current={m === mode ? 'page' : undefined}>{l}</a>)}
+      <span className="muted">{n} of {course.lines.length} lines learned</span>
+    </nav>
+  );
+}
+
+/** How far a line repeats moves the student has already learned in this course. */
+export function knownPlies(course: Course, line: Line, ids: Iterable<string>) {
+  let best = 0;
+  for (const id of ids) {
+    if (id === line.id) continue;
+    const l = course.lines.find((x) => x.id === id);
+    if (!l) continue;
+    let i = 0;
+    while (i < l.moves.length && l.moves[i] === line.moves[i]) i++;
+    best = Math.max(best, i);
+  }
+  return Math.min(best, line.moves.length - 2);
 }
 
 export function Queue({ items, mode, back, title, puzzle }: { items: { course: Course; line: Line }[]; mode: Mode; back: string; title: string; puzzle?: boolean }) {
   const [i, setI] = useState(0);
   const [clean, setClean] = useState(0);
   const cur = items[i];
+  const [ready, setReady] = useState('');
+  useEffect(() => { if (cur) void loadNotes(cur.course).then(() => setReady(cur.course.id)); }, [cur?.course.id]);
   if (!cur) return (
     <Empty title="All done"><p>You finished {items.length} {items.length === 1 ? 'line' : 'lines'}, {clean} without a mistake.</p>
       <div className="row centre"><a className="button primary" href={back}>Back</a><a className="button" href="#/">Home</a></div></Empty>
   );
+  if (ready !== cur.course.id) return <p className="muted loading">Loading the lesson</p>;
   return (
     <>
       <nav className="crumbs"><a href={back}>← {title}</a><span>{i + 1} of {items.length}</span></nav>
-      <LineTrainer key={`${cur.line.id}${i}`} course={cur.course} line={cur.line} mode={mode} puzzle={puzzle}
+      <LineTrainer key={`${cur.line.id}${i}`} course={cur.course} line={cur.line} mode={mode} puzzle={puzzle} skip={mode === 'learn' ? knownPlies(cur.course, cur.line, Object.keys(getData().cards)) : 0}
         onDone={(m) => { if (!m) setClean((c) => c + 1); }} onNext={() => setI(i + 1)} nextLabel={i + 1 < items.length ? 'Next' : 'Finish'} />
     </>
   );
@@ -68,7 +98,7 @@ export function Practice() {
 export function Puzzles() {
   const data = useData();
   const [set, setSet] = useState<{ course: Course; line: Line }[] | null>(null);
-  const traps = useMemo(() => lib.courses.flatMap((course) => course.lines.filter((l) => l.puzzleFrom !== null).map((line) => ({ course, line }))), []);
+  const traps = useMemo(() => lib.courses.flatMap((course) => course.lines.filter((l) => l.puzzleFrom !== null && l.moves.length > l.puzzleFrom + 1).map((line) => ({ course, line }))), []);
   const own = field('plan', data)?.leakCourse;
   if (set) return <Queue items={set} mode="practice" back="#/puzzles" title="Puzzles" puzzle />;
   return (
@@ -76,10 +106,10 @@ export function Puzzles() {
       <h1>Opening puzzles</h1>
       <p className="lead">The other side has just gone wrong. Find the moves that punish it.</p>
       <div className="grid two">
-        <article className="panel"><h2>Classic traps</h2><p>{traps.length} positions from the courses, such as Legal's Mate and the Elephant Trap.</p>
-          <button className="primary" onClick={() => setSet(shuffle(traps))}>Start</button></article>
+        <article className="panel"><h2>Punish the mistake</h2><p>{traps.length} positions from the courses, from Legal's Mate to the mistakes people make most often online.</p>
+          <button className="primary" onClick={() => setSet(shuffle(traps).slice(0, 20))}>Start</button></article>
         <article className="panel"><h2>From your own games</h2>
-          {own?.lines.length ? <><p>{own.lines.length} positions where you missed the best move.</p><button className="primary" onClick={() => setSet(shuffle(own.lines).map((line) => ({ course: own, line })))}>Start</button></>
+          {own?.lines.length ? <><p>{own.lines.length} positions where you missed the best move.</p><button className="primary" onClick={() => setSet(shuffle(own.lines).slice(0, 20).map((line) => ({ course: own, line })))}>Start</button></>
             : <><p>Review your chess.com games and your missed chances turn into puzzles.</p><a className="button" href="#/review">Review my games</a></>}
         </article>
       </div>

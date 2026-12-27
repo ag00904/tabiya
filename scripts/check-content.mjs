@@ -1,47 +1,36 @@
-// Runs every course position through Stockfish and reports moves for the trained side that lose ground.
+// Checks every move the courses teach with a native Stockfish: a quick look first, then a deep one where something seems off.
+// Usage: check-content.mjs [centipawns] [shard/shards]   (CACHE=<folder> reuses searches from extend-courses)
 import fs from 'node:fs';
 import { Chess } from 'chess.js';
-import { createRequire } from 'node:module';
 import { posKey } from '../src/chesslib.mjs';
-const require = createRequire(import.meta.url);
-const depth = +(process.argv[2] ?? 15), limit = +(process.argv[3] ?? 70);
-const [shard, shards] = (process.env.SHARD ?? '0/1').split('/').map(Number);
-let wake, cp = 0, pv = '';
-const sf = require('stockfish')('lite-single', (l) => {
-  const m = l.match(/score (cp|mate) (-?\d+).* pv (.+)/);
-  if (m) { cp = m[1] === 'cp' ? +m[2] : Math.sign(+m[2])  * 10000; pv = m[3]; }
-  if (l.startsWith('bestmove')) wake?.();
-});
-await new Promise((r) => setTimeout(r, 1500));
-const cache = new Map();
-async function evalFen(fen) {
-  const k = posKey(fen);
-  if (cache.has(k)) return cache.get(k);
-  const c = new Chess(fen);
-  let r;
-  if (c.isCheckmate()) r = { w: c.turn() === 'w' ? -10000 : 10000, pv: '' };
-  else {
-    await new Promise((res) => { wake = res; sf.processCommand(`position fen ${fen}`); sf.processCommand(`go depth ${depth}`); });
-    r = { w: c.turn() === 'w' ? cp : -cp, pv };
-  }
-  cache.set(k, r);
-  return r;
-}
-let flagged = 0;
-for (const c of JSON.parse(fs.readFileSync('public/data/courses.json')).filter((_, i) => i % shards === shard))
+import { createEngine } from './lib/engine.mjs';
+
+const limit = +(process.argv[2] ?? 50), [shard, shards] = (process.argv[3] ?? '0/1').split('/').map(Number);
+const engine = createEngine(`${process.env.CACHE ?? '/tmp'}/engine-${shard}.jsonl`);
+const QUICK = 60000, DEEP = 1000000;
+const loss = async (before, after, nodes) => {
+  if (after.isCheckmate()) return 0;
+  const [a, b] = [(await engine.evaluate(before, nodes, nodes === QUICK ? 3 : 1))[0], after.isGameOver() ? { cp: 0 } : (await engine.evaluate(after.fen(), nodes === QUICK ? 20000 : nodes, 1))[0]];
+  return { drop: a.cp + b.cp, was: a.cp, best: a.pv.slice(0, 3).join(' ') };
+};
+let checked = 0, deep = 0, flagged = 0;
+const courses = JSON.parse(fs.readFileSync('public/data/courses.json')).filter((_, i) => i % shards === shard);
+for (const c of courses) {
+  const seen = new Set();
   for (const l of c.lines) {
-    const chess = new Chess(), s = c.side === 'white' ? 1 : -1;
-    let prev = await evalFen(chess.fen());
-    for (let i = 0; i < l.moves.length; i++) {
-      const mine = (i % 2 === 0) === (c.side === 'white');
-      chess.move(l.moves[i]);
-      const cur = await evalFen(chess.fen());
-      const loss = (prev.w - cur.w) * s;
-      if (mine && loss > limit) { flagged++; console.log(`${l.id} ${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${l.moves[i]} loses ${loss} (${prev.w * s} -> ${cur.w * s}), best ${prev.pv.split(' ').slice(0, 5).join(' ')}`); }
-      if (!mine && l.puzzleFrom === i + 1 && -loss < 60) console.log(`${l.id} "${l.moves[i]}?" only costs ${-loss}`);
-      prev = cur;
+    const chess = new Chess();
+    for (const [i, san] of l.moves.split(' ').entries()) {
+      const fen = chess.fen(), k = posKey(fen) + san;
+      chess.move(san);
+      if ((i % 2 === 0) !== (c.side === 'white') || seen.has(k)) continue;
+      seen.add(k); checked++;
+      if (((await loss(fen, chess, QUICK)).drop ?? 0) < limit * 0.6) continue;
+      deep++;
+      const d = await loss(fen, chess, DEEP);
+      // Giving back part of a won position is not a problem worth reporting.
+      if (d.drop >= limit && d.was - d.drop < 200) { flagged++; console.log(`${l.id} ${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${san} loses ${d.drop} (${d.was} -> ${d.was - d.drop}), best ${d.best}`); }
     }
-    if (prev.w * s < -60) console.log(`${l.id} ends at ${prev.w * s}`);
   }
-console.log(`${flagged} flagged, ${cache.size} positions`);
-process.exit(0);
+}
+console.log(`${flagged} flagged, ${checked} moves checked, ${deep} of them deeply`);
+engine.close();

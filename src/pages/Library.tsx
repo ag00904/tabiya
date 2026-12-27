@@ -93,9 +93,15 @@ function Modes({ course, data }: { course: Course; data: Data }) {
   );
 }
 
+/** Shows a line from where it leaves its parent, so that similar lines are easy to tell apart. */
+const preview = (l: Line) => {
+  const from = l.parent && l.branch ? l.branch - 1 : 0;
+  return `${from ? '... ' : ''}${numbered(l.moves.slice(from, from + 12), from)}${l.moves.length > from + 12 ? ' ...' : ''}`;
+};
+
 function LineList({ course, data, selected, onPick }: { course: Course; data: Data; selected?: string; onPick: (l: Line) => void }) {
   const chapters = [...new Set(course.lines.map((l) => l.chapter))];
-  const many = course.lines.length > 60;
+  const many = course.lines.length > 30;
   return (
     <div className="chapters">
       {chapters.map((ch) => {
@@ -103,14 +109,14 @@ function LineList({ course, data, selected, onPick }: { course: Course; data: Da
         const body = <ul>{ls.map((l) => {
           const c = data.cards[l.id];
           return (
-            <li key={l.id} className={l.id === selected ? 'sel' : ''}>
-              <button className="pick" onClick={() => onPick(l)}><b>{l.name}</b><small>{numbered(l.moves.slice(0, 14))}</small></button>
+            <li key={l.id} className={`${l.id === selected ? 'sel' : ''} ${l.parent ? 'child' : ''}`}>
+              <button className="pick" onClick={() => onPick(l)}><b>{l.name}</b><small>{preview(l)}</small></button>
               <span className="muted">{c ? `Review ${when(dueAt(c))}` : ''}</span>
               <a className="button small" href={`#/train/${enc(course.id)}?mode=${c ? 'practice' : 'learn'}&line=${enc(l.id)}`} aria-label={`${c ? 'Practise' : 'Learn'} ${l.name}`}>{c ? 'Practise' : 'Learn'}</a>
             </li>
           );
         })}</ul>;
-        return many ? <details key={ch} open={ls.some((l) => l.id === selected)}><summary>{ch} <span className="muted">{ls.length}</span></summary>{body}</details>
+        return many ? <details key={ch} open={ls.some((l) => l.id === selected) || chapters.length < 3}><summary>{ch} <span className="muted">{ls.length}</span></summary>{body}</details>
           : <section key={ch}><h3>{ch}</h3>{body}</section>;
       })}
     </div>

@@ -6,3 +6,4 @@ public/engine
 dist-sync
 firebase-debug.log
 firestore-debug.log
+.cache

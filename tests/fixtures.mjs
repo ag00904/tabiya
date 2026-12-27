@@ -1,8 +1,8 @@
 // A made-up chess.com player in the public API's format, with known habits:
 // as Black falls into 5...Nxd5 (Fried Liver) six times, as White plays the London.
-import fs from 'node:fs';
 import { Chess } from 'chess.js';
-const courses = JSON.parse(fs.readFileSync('public/data/courses.json'));
+import { readCourses } from '../scripts/lib/courses-text.mjs';
+const { courses } = readCourses();
 const line = (id) => courses.flatMap((c) => c.lines).find((l) => l.id === id).moves;
 const plan = [
   ...Array(6).fill(['black', line('italian/fried-liver-attack'), 'lose']),

@@ -123,7 +123,7 @@
 = Modern Defence 3...d5
 1. e4 e5 2. f4 exf4 3. Nf3 d5 {The most practical defence. Black gives the pawn back for development.} 4. exd5 Nf6 5. Bc4 {Hold d5 and develop.} Nxd5 6. O-O {King safe, rook on the f-file.} Be7 7. d4 {Take the centre and open the c1 bishop towards f4.} O-O 8. Bxd5 {Trade to win time against the queen.} Qxd5 9. Bxf4 {You have won the pawn back, and c7 is under attack. Nc3 will gain time on the queen.}
 = Cunningham Defence
-1. e4 e5 2. f4 exf4 3. Nf3 Be7 {Plans a check on h4.} 4. Bc4 {Make room on f1 for the king.} Bh4+ 5. Kf1 {Your king is fine here. The h4 bishop will be chased.} d5 6. Bxd5 {Take and keep the bishop active.} Nf6 7. Nc3 {Develop and support d5.} Nxd5 8. Nxd5 {Your knight is excellent. d4 and Bxf4 follow.}
+1. e4 e5 2. f4 exf4 3. Nf3 Be7 {Plans a check on h4.} 4. Bc4 {Make room on f1 for the king.} Bh4+ 5. Kf1 {Your king is fine here. The h4 bishop will be chased.} d5 6. Bxd5 {Take and keep the bishop active.} Nf6 7. Nxh4 {Take the bishop that gave the check. After the trades you keep more pawns in the centre.} Nxd5 8. exd5 {Recapture first. The knight on h4 is lost anyway, so take the knight on d5 for it.} Qxh4 9. Nc3 {Develop. d4 and Bxf4 follow, and the black queen will be chased.}
 ## Declined
 = Falkbeer Countergambit
 1. e4 e5 2. f4 d5 {The Falkbeer. Black wants the initiative instead.} 3. exd5 e4 {Cramps your kingside.} 4. d3 {Attack the wedge immediately.} Nf6 5. dxe4 Nxe4 6. Nf3 {Develop and cover h4.} Bc5 {Aims at f2.} 7. Qe2 {Pin the knight and prepare to defend.} Bf5 8. Nc3 {Challenge e4 again.} Qe7 9. Be3 {Block the bishop's diagonal and keep the extra pawn.}
