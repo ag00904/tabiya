@@ -3,7 +3,9 @@
 A website for learning chess openings from your own games. Anyone can use it: enter a chess.com
 username, get the opening moves that cost you points, and follow a course built to fix them.
 
-- **Game review.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
+- **Game review.** Goes through one game with the full-strength Stockfish 19: accuracy for both players, every move rated from
+  brilliant to blunder, what was better and why, and a graph of the winning chances. Games come from a chess.com or lichess username, a lichess link or a PGN.
+- **Opening check.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.
 - **23 courses, 1,381 lines**, 13 to 14 moves deep. They cover the replies people really play, and every move of both sides comes with the idea behind it.
 - **All openings.** 3,865 named lines in 141 openings, played on to about move 12 with explanations, from either side.
@@ -74,6 +76,13 @@ for i in 0 1 2 3; do CACHE=.cache node scripts/extend-openings.mjs data/popular.
 npm run data
 npm run check:content
 ```
+
+## Engines
+
+The site ships two builds of Stockfish 19. The small one (2 MB) runs the lessons, the opening check and the analysis board.
+The full one (95 MB) is downloaded the first time someone reviews a game, kept in the browser and shared by up to four workers,
+each on its own position. Phones start with the small one, because the full one needs a lot of memory. Moves are rated in
+`src/rate.mjs` by the winning chances they lose, on the curve lichess uses, and accuracy follows the lichess formula.
 
 ## Credits and licence
 

@@ -41,7 +41,7 @@ export function explain(fen: string, san: string, previous?: string): string {
     const controls = CENTRE.filter((s) => chess.attackers(s as Square, m.color).includes(m.to as Square));
     out.push(`Develops the ${NAME[m.piece]}${controls.length ? `, watching ${controls.join(' and ')}` : ''}.`);
   } else if (!out.length) {
-    out.push(m.to[1] === home ? `Steps back to ${m.to}.` : `Improves the ${NAME[m.piece]}.`);
+    out.push(m.to[1] === home && m.piece === 'r' && m.from[1] === home ? `Brings the rook to the ${m.to[0]}-file.` : m.to[1] === home ? `Steps back to ${m.to}.` : `Improves the ${NAME[m.piece]}.`);
   }
   return out.join(' ');
 }

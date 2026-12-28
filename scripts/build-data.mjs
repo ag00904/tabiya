@@ -6,8 +6,11 @@ import { readCourses } from './lib/courses-text.mjs';
 
 fs.mkdirSync('public/data', { recursive: true });
 fs.mkdirSync('public/engine', { recursive: true });
-for (const ext of ['js', 'wasm'])
+// The small engine starts at once and is used everywhere; the full one is downloaded only for single game reviews.
+for (const ext of ['js', 'wasm']) {
   fs.copyFileSync(`node_modules/stockfish/bin/stockfish-19-lite-single.${ext}`, `public/engine/stockfish.${ext}`);
+  fs.copyFileSync(`node_modules/stockfish/bin/stockfish-19-single.${ext}`, `public/engine/stockfish-full.${ext}`);
+}
 fs.copyFileSync('node_modules/stockfish/Copying.txt', 'public/engine/COPYING.txt');
 
 // ---- named openings

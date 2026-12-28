@@ -16,10 +16,12 @@ interface Props {
   lastMove?: [string, string] | null;
   shapes?: Shape[];
   onMove?: (san: string) => void;
+  /** Small mark on the corner of a square, such as the rating of the last move. */
+  badge?: { square: string; className: string; text: string } | null;
 }
 
 /** Chess board with drag, click-to-move, touch and arrows. Pawns promote to a queen. */
-export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove }: Props) {
+export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove, badge }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const move = useRef(onMove);
@@ -71,7 +73,12 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
   };
   useEffect(() => draw.current(), [shapeKey, fen]);
 
-  return <div className="board" role="img" aria-label={describe(fen, side)}><div ref={el} /></div>;
+  return <div className="board" role="img" aria-label={describe(fen, side)}><div ref={el} />
+    {badge && <span className={`board-badge ${badge.className}`} aria-hidden="true" style={corner(badge.square, side)}>{badge.text}</span>}</div>;
 }
 
+function corner(square: string, side: Side) {
+  const file = square.charCodeAt(0) - 97, rank = +square[1] - 1;
+  return { left: `${(side === 'white' ? file + 1 : 8 - file) * 12.5}%`, top: `${Math.max(1, (side === 'white' ? 7 - rank : rank) * 12.5)}%` };
+}
 const describe = (fen: string, side: Side) => `Chess board seen from ${side}. ${fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move. Position: ${fen.split(' ')[0]}`;

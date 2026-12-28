@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { Chess } from 'chess.js';
 import { hash, parseLine, parsePgn, posKey } from '../src/chesslib.mjs';
 import { idea } from '../scripts/lib/ideas.mjs';
+import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
+import { century, opera } from './games.mjs';
 import { canonical, emptyState, mergeStates } from '../src/merge.mjs';
 
 test('parseLine reads notes and puzzle marks', () => {
@@ -106,4 +108,39 @@ test('ideas explain captures, threats and mistakes', () => {
   assert.match(idea(at('e4', 'd5', 'exd5'), 'Qxd5', { you: 'w', prev: { captured: 'p', to: 'd5' } }), /(Recaptures|Takes back) on d5/);
   assert.match(idea(at('e4', 'e5', 'Nf3'), 'f6', { you: 'w', loss: 160, after: { cp: 160, pv: ['f3e5'] }, punish: ['f3e5'] }), /mistake, worth about 1\.6 pawns: Nxe5 is strong/);
   assert.equal(idea(at('f3', 'e5', 'g4'), 'Qh4#', {}), 'Checkmate. The king has no square left and nothing can block or capture.');
+});
+
+const at = (pgn, ply) => { const c = new Chess(); c.loadPgn(pgn); const m = c.history({ verbose: true })[ply - 1]; return [m.before, m.san]; };
+test('sacrifices are told apart from trades and pieces that were already lost', () => {
+  assert.deepEqual(sacrifice(...at(opera, 31)), { square: 'b8', piece: 'q', net: 9 }); // 16. Qb8+
+  assert.equal(sacrifice(...at(opera, 25)).square, 'd7'); // 13. Rxd7
+  assert.equal(sacrifice(...at(century, 22)).square, 'a4'); // 11... Na4
+  assert.equal(sacrifice(...at(century, 34)).piece, 'q'); // 17... Be6
+  assert.equal(sacrifice(...at(opera, 9)), null); // 5. Qxf3 recaptures
+  assert.equal(sacrifice(...at(century, 58)), null); // 29... Bf8 blocks a check while a rook was hanging anyway
+});
+
+test('moves are rated by the winning chances they lose', () => {
+  const c = new Chess(), fens = [c.fen()], sans = ['h3', 'e5', 'g4', 'd5'], ucis = ['h2h3', 'e7e5', 'g2g4', 'd7d5'];
+  for (const m of sans) { c.move(m); fens.push(c.fen()); }
+  const line = (cp, uci) => ({ cp, pv: [uci] });
+  const r = rateGame({ fens, sans, ucis, evals: [[line(30, 'e2e4'), line(25, 'd2d4')], [line(-20, 'e7e5'), line(-10, 'd7d5')], [line(-20, 'd2d4'), line(-25, 'e2e4')], [line(-330, 'd7d5'), line(-320, 'h7h5')], [line(-330, 'f1g2')]] });
+  assert.deepEqual(r.moves.map((m) => m.cls), ['good', 'best', 'blunder', 'best']);
+  assert.equal(r.accuracy.black, 100); assert.ok(r.accuracy.white < 70);
+});
+
+test('a finished game is scored by its result', () => {
+  const c = new Chess(), fens = [c.fen()], sans = ['f3', 'e5', 'g4', 'Qh4#'], ucis = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];
+  for (const m of sans) { c.move(m); fens.push(c.fen()); }
+  const l = (cp, pv) => [{ cp, pv: [pv] }], evals = [l(30, 'e2e4'), l(-60, 'e7e5'), l(-60, 'b1c3'), l(-9999, 'd8h4'), []];
+  const r = rateGame({ fens, sans, ucis, evals });
+  assert.equal(r.moves[2].cls, 'blunder'); assert.equal(r.moves[3].cls, 'best'); assert.ok(r.chances[4] < 1);
+  assert.equal(rateGame({ fens: fens.slice(0, 4), sans: sans.slice(0, 3), ucis, evals, drawn: true }).chances[3], 50);
+});
+
+test('accuracy is 100 for a perfect game and falls with a blunder', () => {
+  assert.equal(accuracies(Array(21).fill(50), Array(20).fill(100)).white, 100);
+  const acc = Array(20).fill(100); acc[4] = 10;
+  const r = accuracies(Array.from({ length: 21 }, (_, i) => (i < 5 ? 50 : 20)), acc);
+  assert.ok(r.white < 75); assert.equal(r.black, 100); assert.equal(winPct(0), 50);
 });

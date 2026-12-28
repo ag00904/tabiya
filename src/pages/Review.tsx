@@ -58,8 +58,8 @@ export function Review({ query }: { query: URLSearchParams }) {
 
   return (
     <>
-      <h1>Game review</h1>
-      <p className="lead">Reads your public chess.com games, checks the first 12 moves of each with Stockfish and builds your course. No chess.com password needed.</p>
+      <h1>Opening check</h1>
+      <p className="lead">Reads your public chess.com games, checks the first 12 moves of each with Stockfish and builds your course. No chess.com password needed. To go through one whole game, use <a href="#/game">Game review</a>.</p>
       {phase ? (
         <div className="panel progress" role="status"><h2>{phase.text}</h2><Meter value={phase.done} max={phase.total} label={phase.text} />
           <p className="muted">{phase.done.toLocaleString()} of {phase.total.toLocaleString()}. Everything runs in this tab, so keep it open.</p><button onClick={cancel}>Cancel</button></div>

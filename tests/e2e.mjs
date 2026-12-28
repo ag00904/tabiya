@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { games, mockChesscom } from './fixtures.mjs';
+import { century, opera } from './games.mjs';
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -22,7 +23,8 @@ const open = async (opts = {}) => {
 };
 const snap = async (p, n) => shots && p.screenshot({ path: `${shots}/${n}.png`, fullPage: n.endsWith('-full') });
 const goto = async (p, h) => { await p.goto(`${base}#${h}`); await p.waitForSelector('h1, h2'); };
-const step = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${Date.now() - t} ms)`); } catch (e) { console.log(`FAIL ${n}: ${e.message}`); process.exitCode = 1; if (shots) await main.screenshot({ path: `${shots}/fail.png` }).catch(() => {}); } };
+const only = process.env.ONLY && new RegExp(process.env.ONLY); // run some of the steps
+const step = async (n, f) => { if (only && !only.test(n)) return; const t = Date.now(); try { await f(); console.log(`ok   ${n} (${Date.now() - t} ms)`); } catch (e) { console.log(`FAIL ${n}: ${e.message}`); process.exitCode = 1; if (shots) await main.screenshot({ path: `${shots}/fail.png` }).catch(() => {}); } };
 const type = async (p, m) => { const i = p.getByLabel('Type a move'); await i.fill(m); await i.press('Enter'); };
 
 /** Plays the student's moves of a line by typing them as they come up. */
@@ -143,11 +145,46 @@ await step('a PGN import becomes a course', async () => {
   await goto(main, '/create'); await main.getByLabel('Course name').fill('My lines'); await main.getByLabel('PGN', { exact: true }).fill('1. e4 e5 (1... c5 2. Nf3) 2. Nf3 {Attack e5.} Nc6 3. Bb5'); await main.getByRole('button', { name: 'Create course' }).click();
   await main.getByRole('heading', { name: 'My lines' }).waitFor(); assert.equal(await main.locator('.chapters li').count(), 2);
 });
+const marks = (p) => p.locator('.game-moves button').evaluateAll((x) => x.map((e) => e.ariaLabel));
+await step('one game is reviewed with the full-strength engine', async () => {
+  await goto(main, '/'); await main.getByRole('link', { name: 'Game review' }).click(); await main.getByRole('button', { name: 'PGN or link' }).click();
+  await main.getByLabel('Depth').selectOption('13'); await snap(main, '15-game-pick');
+  await main.getByLabel('PGN or lichess link').fill(opera); await main.getByRole('button', { name: 'Review this game' }).click();
+  await main.locator('.summary').waitFor({ timeout: 100000 }); await main.getByText('Stockfish 19, full strength').waitFor();
+  const m = await marks(main); assert.equal(m.length, 33); assert.equal(m[24], 'Rxd7, Brilliant'); assert.equal(m[30], 'Qb8+, Brilliant'); assert.match(m[11], /Mistake|Blunder/);
+  await main.keyboard.press('ArrowRight'); await main.locator('time', { hasText: '10:00' }).waitFor();
+  await main.getByRole('button', { name: 'Next key moment' }).click();
+  await main.locator('.game-moves button').nth(30).click(); await main.getByText('Offers the queen on b8, and it works.').waitFor(); await main.locator('.board-badge').waitFor(); await snap(main, '16-game-review-full');
+});
+await step('a review survives a reload and lets you try your own moves', async () => {
+  await main.reload(); await main.locator('.summary').waitFor();
+  const b = await main.locator('cg-board').boundingBox(), q = b.width / 8, sq = (f, r) => [b.x + (f + 0.5) * q, b.y + (7 - r + 0.5) * q];
+  await main.mouse.click(...sq(3, 1)); await main.mouse.click(...sq(3, 3)); await main.getByText('Your own line').waitFor(); await main.getByText('1. d4', { exact: true }).waitFor();
+  await main.waitForFunction(() => /depth (1\d|2\d)/.test(document.querySelector('.engine-lines')?.innerText ?? ''), null, { timeout: 40000 });
+  await main.getByRole('button', { name: 'Back to the game' }).click(); await main.getByText('Ready to look through').waitFor();
+  await main.getByText('All games').click(); await main.getByText('Your reviewed games').waitFor(); assert.equal(await main.locator('.games li').count(), 1);
+});
+await step('a game is picked from chess.com, lichess, a link or a file', async () => {
+  const p = await open(); let asked = [];
+  await p.route('https://lichess.org/**', (r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/x-chess-pgn', headers: { 'access-control-allow-origin': '*' }, body: r.request().url().includes('export') ? century : `${opera}\n\n\n${century}\n\n\n` }); });
+  await goto(p, '/game'); await p.getByLabel('Engine', { exact: true }).selectOption('small'); await p.getByLabel('Depth').selectOption('13');
+  await p.getByLabel('chess.com username').fill('testplayer'); await p.getByRole('button', { name: 'Show games' }).click(); await p.getByText('Games of TestPlayer').waitFor(); assert.equal(await p.locator('.games li').count(), 28); await snap(p, '17-game-list');
+  await p.locator('.game-row').first().click(); await p.locator('.summary').waitFor({ timeout: 60000 }); await p.locator('.evalbar.black').waitFor();
+  await p.getByRole('link', { name: 'Game review' }).click(); await p.getByRole('button', { name: 'lichess', exact: true }).click(); await p.getByLabel('lichess username').fill('someone'); await p.getByRole('button', { name: 'Show games' }).click();
+  await p.getByText('Games of someone').waitFor(); assert.match(asked[0], /games\/user\/someone\?max=30/); assert.ok((await p.locator('.game-row').count()) >= 3);
+  await p.getByRole('button', { name: 'PGN or link' }).click(); const box = p.getByLabel('PGN or lichess link'), go = p.getByRole('button', { name: 'Review this game' });
+  await box.fill('https://www.chess.com/game/live/123'); await go.click(); await p.getByText('chess.com does not let other sites open a game from its link.').first().waitFor();
+  await box.fill('1. e4 e5 2. Qh7'); await go.click(); await p.getByText('This is not a PGN the site can read.').waitFor();
+  await box.fill('https://lichess.org/abcdEFGH/black#12'); await go.click(); await p.locator('.summary').waitFor({ timeout: 60000 }); assert.match(asked.at(-1), /export\/abcdEFGH\?/); assert.equal((await marks(p))[33], 'Be6, Brilliant');
+  await p.getByText('All games').click(); await p.getByLabel('PGN file').setInputFiles({ name: 'two.pgn', mimeType: 'text/plain', buffer: Buffer.from(`${opera}\n\n${century}`) }); await p.getByText('Games in this file').waitFor();
+});
 await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course'); });
 await step('phone layout has no sideways scroll', async () => {
   const p = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });
   await p.goto(base); await p.evaluate((d) => { localStorage.tabiya = d; }, await main.evaluate(() => localStorage.tabiya));
-  for (const [i, h] of ['/', '/plan', '/review', '/courses', '/openings', '/opening/sicilian-defense', '/train/italian', '/analysis', '/settings', '/create', '/puzzles'].entries()) {
+  const saved = await main.evaluate(() => localStorage['tabiya-games']), reviewed = JSON.parse(saved)[0].info.id;
+  await p.evaluate((d) => { localStorage['tabiya-games'] = d; }, saved);
+  for (const [i, h] of ['/', '/plan', '/review', '/game', `/game?id=${reviewed}`, '/courses', '/openings', '/opening/sicilian-defense', '/train/italian', '/analysis', '/settings', '/create', '/puzzles'].entries()) {
     await goto(p, h); await p.reload(); await p.waitForSelector('h1'); await snap(p, `m${String(i).padStart(2, '0')}`);
     const w = await p.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= 391, `${h} is ${w}px wide`);
   }

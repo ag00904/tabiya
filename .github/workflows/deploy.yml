@@ -22,7 +22,7 @@ jobs:
         env:
           VITE_FIREBASE_CONFIG: ${{ vars.FIREBASE_CONFIG }}
       - run: node tests/e2e.mjs
-        timeout-minutes: 5
+        timeout-minutes: 8
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
 

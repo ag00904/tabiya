@@ -10,11 +10,12 @@ import { dueLines, field, useData } from './store';
 import { AccountMenu, Empty, useRoute } from './ui';
 import { Analysis } from './pages/Analysis';
 import { CoursePage, Courses, Opening, Openings } from './pages/Library';
+import { GameReview } from './pages/GameReview';
 import { Create, Home, Settings } from './pages/Misc';
 import { PlanPage, Review } from './pages/Review';
 import { Practice, Puzzles, Train } from './pages/Train';
 
-const NAV: [string, string][] = [['plan', 'My course'], ['review', 'Game review'], ['courses', 'Courses'], ['openings', 'Openings'], ['puzzles', 'Puzzles'], ['analysis', 'Analysis']];
+const NAV: [string, string][] = [['plan', 'My course'], ['game', 'Game review'], ['review', 'Opening check'], ['courses', 'Courses'], ['openings', 'Openings'], ['puzzles', 'Puzzles'], ['analysis', 'Analysis']];
 
 function App() {
   const { parts: [page = '', arg = ''], query } = useRoute();
@@ -22,10 +23,10 @@ function App() {
   const theme = field('theme', data);
   useEffect(() => { if (theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }, [theme]);
   const due = dueLines(data).length;
-  const key = location.hash;
+  const key = page === 'game' ? page : location.hash; // a game review changes its own address while it runs
   const view = page === '' ? <Home /> : page === 'openings' ? <Openings /> : page === 'opening' ? <Opening key={key} id={arg} query={query} />
     : page === 'courses' ? <Courses /> : page === 'course' ? <CoursePage key={arg} id={arg} /> : page === 'train' ? <Train key={key} courseId={arg} query={query} />
-    : page === 'practice' ? <Practice /> : page === 'puzzles' ? <Puzzles /> : page === 'review' ? <Review query={query} /> : page === 'plan' ? <PlanPage />
+    : page === 'practice' ? <Practice /> : page === 'puzzles' ? <Puzzles /> : page === 'review' ? <Review query={query} /> : page === 'game' ? <GameReview query={query} /> : page === 'plan' ? <PlanPage />
     : page === 'analysis' ? <Analysis key={key} query={query} /> : page === 'create' ? <Create /> : page === 'settings' ? <Settings />
     : <Empty title="Page not found"><a className="button" href="#/">Home</a></Empty>;
   return (
