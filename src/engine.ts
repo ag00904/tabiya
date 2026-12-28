@@ -63,6 +63,8 @@ export class Engine {
       const j = this.queue.shift();
       if (!j) return;
       s.job = j; s.lines = [];
+      // Limited searches start from an empty memory, so a game gets the same verdict on every computer.
+      if (j.nodes) s.w.postMessage('ucinewgame');
       s.w.postMessage(`setoption name MultiPV value ${j.multipv}`);
       s.w.postMessage(`position fen ${j.fen}`);
       s.w.postMessage(`go depth ${j.depth}${j.nodes ? ` nodes ${j.nodes}` : ''}`);

@@ -151,7 +151,7 @@ await step('one game is reviewed with the full-strength engine', async () => {
   await main.getByLabel('Depth').selectOption('13'); await snap(main, '15-game-pick');
   await main.getByLabel('PGN or lichess link').fill(opera); await main.getByRole('button', { name: 'Review this game' }).click();
   await main.locator('.summary').waitFor({ timeout: 100000 }); await main.getByText('Stockfish 19, full strength').waitFor();
-  const m = await marks(main); assert.equal(m.length, 33); assert.equal(m[24], 'Rxd7, Brilliant'); assert.equal(m[30], 'Qb8+, Brilliant'); assert.match(m[11], /Mistake|Blunder/);
+  const m = await marks(main); assert.equal(m.length, 33); assert.equal(m[24], 'Rxd7, Brilliant'); assert.equal(m[30], 'Qb8+, Brilliant'); console.log('     ratings:', m.join(' | ')); assert.match(m[11], /Mistake|Blunder/);
   await main.keyboard.press('ArrowRight'); await main.locator('time', { hasText: '10:00' }).waitFor();
   await main.getByRole('button', { name: 'Next key moment' }).click();
   await main.locator('.game-moves button').nth(30).click(); await main.getByText('Offers the queen on b8, and it works.').waitFor(); await main.locator('.board-badge').waitFor(); await snap(main, '16-game-review-full');
