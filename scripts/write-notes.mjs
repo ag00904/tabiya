@@ -11,8 +11,8 @@ import { courseNotes, notesByPosition, openingNotes } from './lib/notes.mjs';
 const [popFile, shardArg = '0/1', only] = process.argv.slice(2), [shard, shards] = shardArg.split('/').map(Number);
 const engine = createEngine(`${process.env.CACHE ?? '/tmp'}/notes-${shard}.jsonl`), popular = loadPopular(popFile), byPos = notesByPosition(readNotes());
 const courses = new Map(readCourses().courses.map((c) => [c.id, c]));
-const size = (f) => fs.statSync(f).size;
-// Big files first, dealt out so that the shards finish together.
+const size = (f) => Object.keys(JSON.parse(fs.readFileSync(f, 'utf8')).lines).length;
+// Big files first, dealt out so that the shards finish together. Lines are counted, not bytes, so a second run deals them the same way and finds its cache.
 const files = ['courses', 'openings'].flatMap((d) => fs.readdirSync(`generated/${d}`).map((f) => ({ d, id: f.slice(0, -5), file: `generated/${d}/${f}`, w: size(`generated/${d}/${f}`) * (d === 'courses' ? 2.5 : 1) })));
 const load = Array(shards).fill(0);
 for (const f of files.filter((x) => !only || only.split(',').includes(x.id)).sort((a, b) => b.w - a.w)) {

@@ -44,7 +44,7 @@ function purpose(before, m, now = before, skip = null) {
   if (m.captured) {
     if (!there({ square: m.to, type: m.captured, color: other(c) })) return null;
     if (m.captured === m.piece && m.piece !== 'p') return m.piece === 'q' ? 'offering to trade queens' : `trading a pair of ${NAME[m.piece]}s`;
-    return m.piece === 'p' && m.captured === 'p' ? `trading pawns on ${m.to}` : m.captured === 'p' ? `going after the pawn on ${m.to}` : `taking the ${NAME[m.captured]} on ${m.to}`;
+    return m.piece === 'p' && m.captured === 'p' ? `trading pawns on ${m.to}` : m.captured === 'p' ? `taking the pawn on ${m.to}` : `taking the ${NAME[m.captured]} on ${m.to}`;
   }
   if (m.piece === 'p') {
     const hit = a.board().flat().filter((p) => p && p.color !== c && there(p) && a.attackers(p.square, c).includes(m.to));
@@ -151,7 +151,7 @@ export function idea(fen, san, o = {}) {
       const re = pv[0]?.to === m.to ? pv[0] : null;
       const dbl = re?.piece === 'p' && new Chess(re.after).board().flat().filter((p) => p && p.type === 'p' && p.color === e && p.square[0] === m.to[0]).length > 1;
       if (VAL[m.captured] >= 3 && dbl) out.push(`Trades on ${m.to} so that ${their} pawns end up doubled on the ${m.to[0]}-file.`);
-      else if (m.captured === 'p' && m.piece === 'p') out.push(`Trades pawns on ${m.to}${'cdef'.includes(m.to[0]) ? `, which opens the position and takes away part of ${their} centre` : ''}.`);
+      else if (m.captured === 'p' && m.piece === 'p') out.push(`Trades pawns on ${m.to}${/^[c-f][45]/.test(m.to) ? `, which opens the position and takes away part of ${their} centre` : ''}.`);
       else if (m.captured === 'p') out.push(`Takes the pawn on ${m.to}${re ? (re.piece === m.piece ? ` and offers a trade of ${NAME[m.piece]}s` : ` and lets ${theirs ? 'you' : Them} take the ${NAME[m.piece]} for it`) : (a.moves({ verbose: true }).some((x) => x.to === m.to) ? `, and taking back would cost ${theirs ? 'you' : Them} more than the pawn` : ', and nothing can take back')}.`);
       else if (VAL[m.captured] > VAL[m.piece] + 0.5) out.push(`Takes the ${v} with the ${NAME[m.piece]}, ${m.captured === 'r' && 'nb'.includes(m.piece) ? 'which wins the exchange: a rook for a minor piece' : 'a much cheaper piece'}.`);
       else if (VAL[m.captured] < VAL[m.piece] - 0.5) out.push(`Takes the ${v}${re ? ` and gives up the ${NAME[m.piece]} for it` : ''}.`);
@@ -232,7 +232,7 @@ export function idea(fen, san, o = {}) {
       out.push(`The queen moves up to ${m.to}${!c4.length && eye ? `, where it looks at the ${NAME[eye.type]} on ${eye.square}` : ''}${c4.length ? `, where it supports play on ${list(c4)}` : ''} and lets the rooks connect.`.replace(/ and lets the rooks connect/, m.from[0] === 'd' && m.from[1] === home ? ' and leaves the back rank to the rooks' : ''));
     } else if (m.piece === 'n') {
       const outpost = (c === 'w' ? +m.to[1] >= 5 : +m.to[1] <= 4) && !enemyPawnCanHit(a, m.to, c);
-      const n2 = pv.find((x, i) => i % 2 === 1 && x.piece === 'n' && x.from === m.to);
+      const n2 = pv.find((x, i) => i % 2 === 1 && x.piece === 'n' && x.from === m.to && !x.captured);
       out.push(outpost ? `The knight lands on ${m.to}, and no enemy pawn can chase it away from there.` : n2 ? `Reroutes the knight. From ${m.to} it is heading for ${n2.to}.` : `Improves the knight, which has better squares from ${m.to}${CENTRE.some((q) => a.attackers(q, c).includes(m.to)) ? ` and keeps an eye on ${list(CENTRE.filter((q) => a.attackers(q, c).includes(m.to)))}` : ''}.`);
     } else if (m.piece === 'b') {
       out.push(`Puts the bishop on a more useful diagonal${CENTRE.some((q) => a.attackers(q, c).includes(m.to)) ? `, covering ${list(CENTRE.filter((q) => a.attackers(q, c).includes(m.to)))}` : ''}.`);
@@ -240,12 +240,12 @@ export function idea(fen, san, o = {}) {
       const cas = b.getCastlingRights(c), f = FILES.indexOf(m.to[0]);
       out.push(b.inCheck() ? `Gets out of check on ${m.to}${cas.k || cas.q ? '. The price is the right to castle' : ''}.`
         : m.to[1] === home && (f < 2 || f > 5) ? `Tucks the king away on ${m.to}, so that later checks and pins do not come with gain of time.`
-          : `Moves the king to ${m.to}, ${cas.k || cas.q ? 'giving up castling because the king is safe enough there' : 'where it is easier to look after'}.`);
+          : `Moves the king to ${m.to}, ${cas.k || cas.q ? 'which gives up the right to castle' : 'where it is easier to look after'}.`);
     }
   }
   if (b.inCheck() && !/check/.test(out.join())) out.unshift(m.captured && b.attackers(pieces(b, c).find((p) => p.type === 'k').square, e).includes(m.to) ? 'Answers the check by taking the piece that gives it.' : m.piece !== 'k' ? `Blocks the check on ${m.to}.` : 'Gets out of check.');
 
-  if (o.stops && !m.captured && !out.some((s) => s.includes(o.stops.san))) {
+  if (o.stops && !m.captured && !a.inCheck() && !out.some((s) => s.includes(o.stops.san))) {
     // What the other side would play if this move were not made.
     const f = fen.split(' '); f[1] = e; f[3] = '-';
     const x = new Chess(f.join(' ')), t = x.move(o.stops.san), why = purpose(new Chess(t.before), t);
@@ -278,11 +278,11 @@ export function idea(fen, san, o = {}) {
     const t = new Chess(fen), x = t.move(o.trap.san), r = uci(t, o.trap.line[0]);
     if (r) {
       const bad = whyBad(fen, o.trap.san, { reply: o.trap.line, best: o.best, loss: o.trap.loss }), why = bad ? null : purpose(new Chess(x.after), r);
-      out.push(`Avoid ${label(x)}, which ${Math.round(o.trap.share * 100)}% of players try${bad ? `. ${you(bad.text)}` : `. ${label(r)} is a good answer${why ? `, ${why}` : ''}, and ${theirs || !o.you ? 'the position' : 'your position'} is about ${(o.trap.loss / 100).toFixed(1)} pawns worse than after ${label(m)}.`}`);
+      out.push(`Avoid ${label(x)}, which ${Math.round(o.trap.share * 100)}% of players try${bad ? `. ${you(still(bad.text))}` : `. ${label(r)} is a good answer${why ? `, ${why}` : ''}, and ${theirs || !o.you ? 'the position' : 'your position'} is about ${(o.trap.loss / 100).toFixed(1)} pawns worse than after ${label(m)}.`}`);
     }
   } else if (o.only && !recapture && !b.inCheck()) {
     const x = new Chess(fen).move(o.only.san), bad = whyBad(fen, o.only.san, { reply: o.only.line, best: o.best, loss: o.only.loss });
-    if (bad) out.push(`${label(x)} instead would be weaker. ${you(bad.text)}`);
+    if (bad) out.push(`${label(x)} instead would be weaker. ${you(still(bad.text))}`);
   }
   return out.join(' ');
 
@@ -298,6 +298,9 @@ export function idea(fen, san, o = {}) {
     return text.replace(new RegExp(`\\b${s}'s\\b`, 'g'), 'your').replace(new RegExp(`\\b${s} (is|has|gives|ends|moves)\\b`, 'g'), (_, v) => `you ${{ is: 'are', has: 'have', gives: 'give', ends: 'end', moves: 'move' }[v]}`).replace(new RegExp(`\\b${s}\\b`, 'g'), 'you').replace(/(^|\. )y/g, (x) => x.toUpperCase());
   }
 }
+
+// A move that was not played is described as a possibility.
+const still = (s) => s.replace(/ was already under attack from (.+?), and this move does nothing about it: /, ' would still be under attack from $1: ');
 
 /** Why the engine's move was better than the one played: what it wins or saves, or else the idea behind it. Starts with a verb or a full sentence. */
 export function whyBetter(fen, line, { bad, prev } = {}) {

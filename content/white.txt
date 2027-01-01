@@ -181,7 +181,7 @@
 1. d4 Nf6 2. Bf4 g6 3. Nf3 {Develop and keep an eye on e5.} Bg7 4. e3 O-O 5. Be2 {Against a fianchetto the bishop has little to hit on d3.} d6 6. h3 {A home on h2 for the bishop when ...Nh5 or ...e5 comes.} c5 7. c3 {Keep the triangle.} b6 8. O-O {Finish development. Queenside play with a4 is a good plan.}
 ~ Gain queenside space with a4 and keep the bishop on h2, where it still watches e5.
 = Trap: the poisoned b2 pawn
-1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 {Hits b2 and d4.} 4. Nc3 {Offer the pawn for quick play.} Qxb2 {Greedy but playable, if Black knows one move.} 5. Nb5 {Threatens a fork on c7. Only 5...Nd5 keeps Black in the game.} Nc6? {The natural move loses.} 6. Rb1 {Chase the queen first.} Qxa2 7. Nc7+ {The fork.} Kd8 8. Nxa8 {You have won a rook.}
+1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 {The queen hits b2 and adds to the pressure on d4.} 4. Nc3 {Offer the pawn for quick play.} Qxb2 {Greedy but playable, if Black knows one move.} 5. Nb5 {Threatens a fork on c7. Only 5...Nd5 keeps Black in the game.} Nc6? {The natural move loses.} 6. Rb1 {Chase the queen first.} Qxa2 7. Nc7+ {The fork.} Kd8 8. Nxa8 {You have won a rook.}
 
 # queens-gambit | Queen's Gambit | white | Intermediate | Positional | 1. d4 d5 2. c4
 > Use a wing pawn to pull Black's centre apart. It gives long-lasting pressure with little risk and teaches classic pawn structures.
