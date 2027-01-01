@@ -53,9 +53,9 @@ test('merging two devices keeps the newest work and is order independent', () =>
 
 const read = (f) => JSON.parse(fs.readFileSync(`public/data/${f}.json`));
 
-test('every course is a deep repertoire with an idea for every move', () => {
+test('every course ends its lines where the opening is over, with an idea for every move and a plan at the end', () => {
   for (const c of read('courses')) {
-    const { texts, lines: notes } = read(`notes/${c.id}`), ids = new Set(c.lines.map((l) => l.id));
+    const { texts, lines: notes, ends } = read(`notes/${c.id}`), ids = new Set(c.lines.map((l) => l.id));
     assert.ok(c.blurb && c.ideas.length >= 3 && c.lines.length >= 15, `${c.id} has only ${c.lines.length} lines`);
     assert.equal(ids.size, c.lines.length, `${c.id} repeats a line id`);
     const first = c.first.split(' ').filter((t) => !/^\d/.test(t));
@@ -66,10 +66,13 @@ test('every course is a deep repertoire with an idea for every move', () => {
       plies += moves.length;
       assert.equal(notes[l.id].length, moves.length, `${l.id} needs a note for every move`);
       assert.ok(notes[l.id].every((t) => texts[t]?.length > 15), `${l.id} has an empty note`);
+      assert.ok(ends[l.id]?.length > 20, `${l.id} ends without a plan`);
+      assert.ok(l.w >= 0 && l.w <= 1, `${l.id} has no share of games`);
+      assert.ok(chess.isGameOver() || (moves.length >= 9 && moves.length <= 32), `${l.id} is ${moves.length} plies long`);
       if (l.p !== undefined) assert.equal(l.p % 2 === 0 ? 'white' : 'black', c.side, `${l.id} puzzle side`);
       if (l.parent) assert.ok(ids.has(l.parent), `${l.id} branches off a line that is not there`);
     }
-    assert.ok(plies / c.lines.length >= 25, `${c.id} averages ${(plies / c.lines.length / 2).toFixed(1)} moves`);
+    assert.ok(plies / c.lines.length >= 15 && plies / c.lines.length <= 26, `${c.id} averages ${(plies / c.lines.length / 2).toFixed(1)} moves`);
     assert.ok(c.lines.some((l) => first.every((m, i) => l.moves.split(' ')[i] === m)), `${c.id} never reaches its own first moves`);
   }
 });
@@ -102,7 +105,7 @@ test('every named opening is played on with an idea for every move', () => {
       assert.ok(n.every((t) => texts[t]?.length > 15), name);
     }
   }
-  assert.ok(plies / o.lines.length >= 22, `named openings average ${(plies / o.lines.length / 2).toFixed(1)} moves`);
+  assert.ok(plies / o.lines.length >= 14 && plies / o.lines.length <= 22, `named openings average ${(plies / o.lines.length / 2).toFixed(1)} moves`);
 });
 
 test('ideas explain captures, threats and mistakes', () => {

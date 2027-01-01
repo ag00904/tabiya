@@ -147,7 +147,9 @@ const KIND = { leaks: 'Fix', repair: 'Repair', build: 'Build', deepen: 'Deepen' 
 
 export function PlanPage() {
   const data = useData();
-  const plan = field('plan', data), goal = field('dailyGoal', data);
+  const saved = field('plan', data), goal = field('dailyGoal', data);
+  // Lines can be replaced when a course is improved. What is gone is left out of the count.
+  const plan = useMemo(() => saved && { ...saved, modules: saved.modules.map((m) => { const c = m.courseId === 'leaks' ? saved.leakCourse : resolve(m.courseId); return { ...m, lineIds: m.lineIds.filter((id) => c?.lines.some((l) => l.id === id)) }; }).filter((m) => m.lineIds.length) }, [saved]);
   if (!plan) return (
     <Empty title="Your course starts with a review"><p>Connect a chess.com username. The site finds the openings and moves that cost you points and turns them into lessons.</p>
       <button className="primary" onClick={() => go('/review')}>Review my games</button></Empty>

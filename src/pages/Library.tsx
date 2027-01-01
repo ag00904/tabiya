@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Board } from '../Board';
-import { catalogueCourse, fenAfter, findCourse, lib, numbered } from '../data';
+import { catalogueCourse, fenAfter, findCourse, lib, numbered, often } from '../data';
 import { customs, dueAt, personalCourses, setCustom, useData, type Data } from '../store';
 import { Empty, go, Meter } from '../ui';
 import { trainFamily } from './Train';
@@ -111,7 +111,7 @@ function LineList({ course, data, selected, onPick }: { course: Course; data: Da
           return (
             <li key={l.id} className={`${l.id === selected ? 'sel' : ''} ${l.parent ? 'child' : ''}`}>
               <button className="pick" onClick={() => onPick(l)}><b>{l.name}</b><small>{preview(l)}</small></button>
-              <span className="muted">{c ? `Review ${when(dueAt(c))}` : ''}</span>
+              <span className="muted">{c ? `Review ${when(dueAt(c))}` : often(l)}</span>
               <a className="button small" href={`#/train/${enc(course.id)}?mode=${c ? 'practice' : 'learn'}&line=${enc(l.id)}`} aria-label={`${c ? 'Practise' : 'Learn'} ${l.name}`}>{c ? 'Practise' : 'Learn'}</a>
             </li>
           );
@@ -182,6 +182,7 @@ export function CoursePage({ id }: { id: string }) {
           <h1>{c.name}</h1><p className="lead">{c.blurb}</p>
           {!!c.ideas.length && <><h2>Key ideas</h2><ul className="ideas">{c.ideas.map((x) => <li key={x}>{x}</li>)}</ul></>}
           <Modes course={c} data={data} />
+          {c.source === 'course' && <p className="muted">Learning starts with the lines you will meet most. The numbers show how often each one comes up when people play this opening.</p>}
           <LineList course={c} data={data} selected={sel.id} onPick={(l) => setPick(l.id)} />
           {c.source === 'custom' && <button className="danger" onClick={(e) => {
             const b = e.currentTarget;

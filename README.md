@@ -7,8 +7,8 @@ username, get the opening moves that cost you points, and follow a course built 
   brilliant to blunder, what was better and why, and a graph of the winning chances. Games come from a chess.com or lichess username, a lichess link or a PGN.
 - **Opening check.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.
-- **23 courses, 1,381 lines**, 13 to 14 moves deep. They cover the replies people really play, and every move of both sides comes with the idea behind it.
-- **All openings.** 3,865 named lines in 141 openings, played on to about move 12 with explanations, from either side.
+- **23 courses, 1,193 lines.** Each line stops where the opening is over, usually between move 7 and 12, and ends with a plan. You learn the lines that come up most first. They cover the replies people really play, and every move of both sides comes with the idea behind it.
+- **All openings.** 3,865 named lines in 141 openings, played on until the opening is over, with explanations, from either side.
 - **Training.** Learn, practise from memory, drill, time trial and puzzles. Lines come back on a spaced repetition schedule (FSRS).
 - **Analysis board** with Stockfish, named moves, playing on against the engine and saving lines to your own repertoire.
 - **PGN import**, including lichess studies with variations and comments.
@@ -61,12 +61,16 @@ Until then anyone can link any username, which only shows data that is already p
 
 - `content/white.txt` and `content/black.txt` hold the written lines of each course. Notes go in braces after a move and are
   shared by every line that passes through the same moves. A `?` on an opponent's move turns the rest of the line into a puzzle.
+- A line starting with `~` under the moves is the plan shown when the line ends. Without one it is made from the board.
+- `content/names.txt` names the replies the scripts add, and `content/choices.txt` overrides the answers they pick.
 - `content/notes.txt` holds the ideas behind common positions, one per line, used by every course and opening that reaches them.
 - `generated/` holds what the scripts below make out of those files. The site is built from it, so run them after each edit.
 
 The scripts grow the written lines into full repertoires. They take the replies from `data/popular.json` (how often each move was
 played in about 138,000 public chess.com games, without names), pick answers that a deep Stockfish search agrees with, and
-explain each move from the board and the engine's plan. They need a native Stockfish (`apt install stockfish`, or set `STOCKFISH`
+explain each move from the board and the engine's plan. A line ends where the
+opening does: few games still follow one path, nothing is being exchanged and your pieces are out. Common replies get longer
+lines, and replies seen in fewer than 1 in 250 games of the opening are left out. They need a native Stockfish (`apt install stockfish`, or set `STOCKFISH`
 to its path). Searches are cached in `CACHE`, so a second run is quick.
 
 ```

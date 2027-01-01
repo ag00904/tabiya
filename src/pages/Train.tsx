@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board } from '../Board';
-import { catalogueCourse, findCourse, lib, loadNotes, sideOfPly } from '../data';
+import { catalogueCourse, findCourse, learnOrder, lib, loadNotes, sideOfPly } from '../data';
 import { dueLines, field, getData, personalCourses, recordTrial, useData } from '../store';
 import { LineTrainer, sideFor, type Mode } from '../Trainer';
 import { sound } from '../sound';
@@ -31,7 +31,8 @@ export function Train({ courseId, query }: { courseId: string; query: URLSearchP
     if (mode === 'drill') return shuffle(lines);
     const at = lines.findIndex((l) => l.id === only);
     const order = at >= 0 ? [...lines.slice(at), ...lines.slice(0, at)] : lines;
-    if (mode === 'learn') return at >= 0 ? order : [...order].sort((a, b) => +!!getData().cards[a.id] - +!!getData().cards[b.id]);
+    const first = learnOrder({ ...course, lines });
+    if (mode === 'learn') return at >= 0 ? [lines[at], ...first.filter((l) => l.id !== only)] : first.sort((a, b) => +!!getData().cards[a.id] - +!!getData().cards[b.id]);
     return at >= 0 ? order : shuffle(order.filter((l) => getData().cards[l.id])).concat(shuffle(order.filter((l) => !getData().cards[l.id])));
   }, [courseId, mode, only]);
   if (!course || !queue.length) return <Empty title="That course does not exist"><p>It may have been deleted.</p><a className="button" href="#/courses">All courses</a></Empty>;

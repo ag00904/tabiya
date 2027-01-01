@@ -74,9 +74,9 @@ const out = courses.map(({ lines: written, ...c }) => {
     if (!l || !`${l.moves} `.startsWith(`${w.moves.join(' ')} `)) { errors.push(w.id); console.error(`${w.id} changed. Run scripts/extend-courses.mjs again.`); }
   }
   if (new Set(g.lines.map((l) => l.id)).size !== g.lines.length) { errors.push(c.id); console.error(`Duplicate line ids in ${c.id}`); }
-  fs.writeFileSync(`public/data/notes/${c.id}.json`, JSON.stringify({ texts: g.texts, lines: Object.fromEntries(g.lines.map((l) => [l.id, l.n])) }));
+  fs.writeFileSync(`public/data/notes/${c.id}.json`, JSON.stringify({ texts: g.texts, lines: Object.fromEntries(g.lines.map((l) => [l.id, l.n])), ends: Object.fromEntries(g.lines.map((l) => [l.id, l.end])) }));
   total += g.lines.length;
-  return { ...c, source: 'course', lines: g.lines.map(({ n, ...l }) => l) };
+  return { ...c, source: 'course', lines: g.lines.map(({ n, end, ...l }) => l) };
 });
 fs.writeFileSync('public/data/courses.json', JSON.stringify(out));
 console.log(`${lines.length} named lines, ${families.length} families, ${book.size} book positions, ${out.length} courses, ${total} course lines`);

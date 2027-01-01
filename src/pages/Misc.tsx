@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { hash, parsePgn } from '../chesslib.mjs';
 import { cloudEnabled, useCloud } from '../cloud';
 import { lib, numbered, openingOf } from '../data';
+import { resolveLine } from './Train';
 import { dueLines, field, getData, mergeIn, setCustom, setField, streak, today, useData } from '../store';
 import { GoogleButton, go, LinkChesscom, Meter } from '../ui';
 import { Diagram } from './Library';
@@ -15,8 +16,8 @@ export function Home() {
   const fresh = useNewGames();
   const started = plan || Object.keys(data.cards).length > 0 || user;
   if (!started) return <Welcome />;
-  const due = dueLines(data).length, did = data.days[today()] ?? 0, run = streak(data);
-  const next = plan?.modules.find((m) => m.lineIds.some((id) => !data.cards[id]));
+  const due = dueLines(data).filter(resolveLine).length, did = data.days[today()] ?? 0, run = streak(data);
+  const next = plan?.modules.find((m) => m.lineIds.some((id) => !data.cards[id] && (m.courseId === 'leaks' || resolveLine(id))));
   return (
     <>
       <h1>{user ? `Hello ${user.name.split(' ')[0]}` : linked ? `Hello ${linked.username}` : 'Welcome back'}</h1>

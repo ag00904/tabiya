@@ -17,6 +17,7 @@ export function readCourses(files = ['content/white.txt', 'content/black.txt']) 
       } else if (l[0] === '>') c.blurb = rest;
       else if (l[0] === '-') c.ideas.push(rest);
       else if (l[0] === '=') name = rest;
+      else if (l[0] === '~') c.lines.at(-1).plan = rest;
       else { try { c.lines.push({ id: `${c.id}/${slug(name)}`, name, chapter, ...parseLine(l) }); } catch (e) { errors.push(`${file}:${ln + 1} ${name}: ${e.message}`); } }
     });
   }

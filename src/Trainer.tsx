@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board, type Shape } from './Board';
-import { fenAfter, numbered, openingOf, sideOfPly } from './data';
+import { fenAfter, numbered, often, openingOf, sideOfPly } from './data';
 import { explain } from './explain';
 import { dueAt, getData, recordReview } from './store';
 import { sound } from './sound';
@@ -137,7 +137,7 @@ export function LineTrainer({ course, line: initial, mode, puzzle, skip = 0, onD
 
       <section className="coach" aria-live="polite">
         <header>
-          <p>{puzzle ? 'Puzzle' : phase === 'learn' ? 'Learning' : mode === 'drill' ? 'Drill' : 'From memory'} as {side === 'white' ? 'White' : 'Black'}{line.parent && !puzzle ? `, ${course.lines.find((l) => l.id === line.parent)?.name ?? line.chapter}` : ''}</p>
+          <p>{puzzle ? 'Puzzle' : phase === 'learn' ? 'Learning' : mode === 'drill' ? 'Drill' : 'From memory'} as {side === 'white' ? 'White' : 'Black'}{line.parent && !puzzle ? `, ${course.lines.find((l) => l.id === line.parent)?.name ?? line.chapter}` : ''}{often(line) && !puzzle ? `. Comes up in ${often(line)}` : ''}</p>
           <h1>{puzzle && !done ? 'Find the best continuation' : line.name}</h1>
           <div className="pips" aria-label={`${found} of ${total} moves played`}>{Array.from({ length: total }, (_, i) => <i key={i} className={i < found ? 'on' : i === found && !done ? 'now' : ''} />)}</div>
         </header>
@@ -163,6 +163,8 @@ export function LineTrainer({ course, line: initial, mode, puzzle, skip = 0, onD
             </form>
           </>
         )}
+
+        {done && !puzzle && line.end && <div className="note end"><b>Where this leaves you</b><p>{line.end}</p></div>}
 
         {done && phase === 'learn' && (
           <div className="finish"><h2>Now play it from memory</h2><p>Same line, no arrows. This is the step that makes it stick.</p>

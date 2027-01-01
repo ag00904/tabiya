@@ -88,9 +88,18 @@ await step('learn a line, then from memory, then it is scheduled', async () => {
   await main.getByRole('button', { name: 'Test me' }).click();
   await type(main, 'd4'); await main.getByText(/d4 is not it/).waitFor();
   await playLine(main, l.moves, 'white');
+  await main.getByText('Where this leaves you').waitFor();
   await main.getByText('One slip').waitFor(); await main.getByText(/You will see this line again/).waitFor(); await snap(main, '06-finish');
   const c = await main.evaluate((id) => JSON.parse(localStorage.tabiya).cards[id], l.id);
   assert.equal(c.reviews, 1); assert.equal(c.misses, 1); assert.ok(new Date(c.card.due) > new Date());
+});
+await step('a course starts with the lines that come up most', async () => {
+  const c = courses.find((x) => x.id === 'scandinavian'), rank = (l) => l.r ?? l.w, top = Math.max(...c.lines.map(rank));
+  let first = c.lines.find((l) => rank(l) === top);
+  while (first.parent) first = c.lines.find((l) => l.id === first.parent);
+  const p = await open(); await goto(p, '/train/scandinavian?mode=learn');
+  await p.getByRole('heading', { name: first.name, exact: true }).waitFor(); await p.context().close();
+  await goto(main, '/course/scandinavian'); await main.getByText('White avoids 2.exd5').click(); await main.getByText('12% of games').waitFor(); await snap(main, '05c-scandinavian-full');
 });
 await step('the next line skips what is known and explains both sides', async () => {
   const c = courses.find((x) => x.id === 'italian'), fried = c.lines.find((x) => x.id.endsWith('fried-liver-attack'));

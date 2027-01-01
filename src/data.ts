@@ -16,15 +16,37 @@ export interface Library {
   /** Written ideas by "position move", for the game review. Filled by loadIdeas. */
   ideas: Record<string, string>;
 }
-type RawCourse = Omit<Course, 'lines'> & { lines: { id: string; name: string; chapter: string; moves: string; parent?: string; p?: number; f?: number }[] };
+type RawCourse = Omit<Course, 'lines'> & { lines: { id: string; name: string; chapter: string; moves: string; parent?: string; p?: number; f?: number; w?: number; r?: number }[] };
 export let lib: Library;
 
 export async function loadLibrary() {
   const [openings, b, raw] = await Promise.all([
     get<OpeningsData>('openings'), get<{ names: Record<string, number>; book: string[] }>('book'), get<RawCourse[]>('courses'),
   ]);
-  const courses = raw.map((c): Course => ({ ...c, lines: c.lines.map((l) => ({ id: l.id, name: l.name, chapter: l.chapter, moves: l.moves.split(' '), notes: {}, puzzleFrom: l.p ?? null, parent: l.parent, branch: l.f })) }));
+  const courses = raw.map((c): Course => ({ ...c, lines: c.lines.map((l) => ({ id: l.id, name: l.name, chapter: l.chapter, moves: l.moves.split(' '), notes: {}, puzzleFrom: l.p ?? null, parent: l.parent, branch: l.f, weight: l.w, rank: l.r ?? l.w })) }));
   lib = { openings, names: b.names, book: new Set(b.book), courses, ideas: {} };
+}
+
+/** How often a line comes up, in words. Empty when it is not known. */
+export function often(l: Line) {
+  if (!l.weight || l.weight < 0.004) return '';
+  return l.weight >= 0.1 ? `${Math.round(l.weight * 100)}% of games` : `1 in ${l.weight > 0.02 ? Math.round(1 / l.weight) : Math.round(1 / l.weight / 10) * 10} games`;
+}
+
+/** The order to learn a course in: what comes up most, with the line a branch leaves always before the branch. */
+export function learnOrder(course: Course): Line[] {
+  const left = [...course.lines].sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0)), done = new Set<string>(), out: Line[] = [];
+  if (!left.some((l) => l.weight)) return course.lines;
+  const byId = new Map(left.map((l) => [l.id, l]));
+  const add = (l: Line) => {
+    if (done.has(l.id)) return;
+    done.add(l.id);
+    const p = l.parent && byId.get(l.parent);
+    if (p) add(p);
+    out.push(l);
+  };
+  left.forEach(add);
+  return out;
 }
 
 export const familyOf = (name: string) => name.split(':')[0].split(',')[0].trim();
@@ -66,7 +88,7 @@ export function catalogueCourse(fam: Family, side: Side): Course {
   }).filter((l) => l.moves.length >= (side === 'white' ? 1 : 2));
   c = {
     id, name: fam.name, side, level: 'All levels', style: fam.ecos, first: numbered(fam.moves.split(' ')),
-    blurb: `Every named line of the ${fam.name}, played on to about move 12 from the ${side} side, with the idea behind every move.`, ideas: [], lines, source: 'catalogue',
+    blurb: `Every named line of the ${fam.name}, played on until the opening is over, from the ${side} side, with the idea behind every move.`, ideas: [], lines, source: 'catalogue',
   };
   cache.set(id, c);
   return c;
@@ -82,7 +104,8 @@ export function loadNotes(course: Course): Promise<void> {
   let p = loading.get(course.id);
   if (!p) {
     const file = course.source === 'course' ? `notes/${course.id}` : `openings/${course.id.split(':')[1]}`;
-    p = get<{ texts: string[]; lines: Record<string, number[]> }>(file).then(({ texts, lines }) => {
+    p = get<{ texts: string[]; lines: Record<string, number[]>; ends?: Record<string, string> }>(file).then(({ texts, lines, ends }) => {
+      for (const l of course.lines) l.end = ends?.[l.id];
       for (const l of course.lines) (lines[l.id] ?? lines[l.id.split('/')[1]] ?? []).forEach((t, i) => { l.notes[i] = texts[t]; });
     }).catch(() => { loading.delete(course.id); });
     loading.set(course.id, p);

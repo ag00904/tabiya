@@ -46,7 +46,7 @@ export function pickLines(course: Course, games: ReviewedGame[], max: number): s
   const usable = course.lines.filter((l) => course.source !== 'catalogue' || l.moves.length >= 5);
   const pool = usable.length ? usable : course.lines;
   return pool.map((l, i) => ({ l, i, hit: games.reduce((s, g) => s + common(l.moves, g.moves) ** 2, 0) }))
-    .sort((a, b) => b.hit - a.hit || a.i - b.i).slice(0, max).map((x) => x.l.id);
+    .sort((a, b) => b.hit - a.hit || (b.l.rank ?? 0) - (a.l.rank ?? 0) || a.i - b.i).slice(0, max).map((x) => x.l.id);
 }
 
 export function buildPlan(report: Report, games: ReviewedGame[]): Plan {
