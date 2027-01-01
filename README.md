@@ -86,6 +86,6 @@ each on its own position. Phones start with the small one, because the full one 
 
 ## Credits and licence
 
-GPL-3.0-or-later. Uses [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0) and
+GPL-3.0-or-later. The sounds are the site's own, computed in `src/sounds.mjs`. Uses [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0) and
 [chessground](https://github.com/lichess-org/chessground) (GPL-3.0). Opening names come from
 [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0). Not affiliated with chess.com.

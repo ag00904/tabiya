@@ -4,7 +4,7 @@ import { Board, type Shape } from './Board';
 import { fenAfter, numbered, openingOf, sideOfPly } from './data';
 import { explain } from './explain';
 import { dueAt, getData, recordReview } from './store';
-import { sound } from './ui';
+import { sound } from './sound';
 import { whyNot } from './why';
 import type { Course, Line, Side } from './types';
 
@@ -70,35 +70,36 @@ export function LineTrainer({ course, line: initial, mode, puzzle, skip = 0, onD
   // The opponent answers on its own.
   useEffect(() => {
     if (done || mine) return;
-    const t = setTimeout(() => { setPly((p) => p + 1); if (!replay) sound('move'); }, replay ? 130 : ply === start ? 450 : phase === 'learn' ? 700 : 420);
+    const t = setTimeout(() => setPly((p) => p + 1), replay ? 130 : ply === start ? 450 : phase === 'learn' ? 700 : 420);
     return () => clearTimeout(t);
   }, [ply, done, mine, phase, start, replay]);
 
   useEffect(() => {
     if (!done || phase !== 'recall' || recorded.current) return;
     recorded.current = true;
-    sound('done');
+    sound('done', 0.16);
     if (mode !== 'drill') recordReview(line.id, misses);
     onDone(misses);
   }, [done, phase]);
 
   const restart = (p: 'learn' | 'recall') => { setPhase(p); setPly(start); setWhy(null); setMisses(0); setTries(0); setMsg(null); setView(null); recorded.current = false; };
 
-  function play(san: string) {
+  function play(san: string): 'wrong' | void {
     if (!mine || view !== null) return;
     const want = line.moves[ply];
-    if (san === want) { sound('move'); setPly(ply + 1); setTries(0); setMsg(null); return; }
+    if (san === want) { setPly(ply + 1); setTries(0); setMsg(null); return; }
     const so = line.moves.slice(0, ply).join(' ');
     const other = course.lines.find((l) => l.moves[ply] === san && l.moves.slice(0, ply).join(' ') === so);
-    if (other && mode === 'drill') { sound('move'); setLine(other); setPly(ply + 1); setTries(0); setMsg(null); return; }
+    if (other && mode === 'drill') { setLine(other); setPly(ply + 1); setTries(0); setMsg(null); return; }
     if (other) { setMsg({ kind: 'info', text: `${san} is also in this course (${other.name}). This line continues with a different move.` }); return; }
     sound('wrong');
     const at = ply;
     void whyNot(fens.f[ply], san, want, ply).then((why) => { if (why && plyNow.current === at) setWhy(why); });
     setWhy(null);
-    if (phase === 'learn') { setMsg({ kind: 'wrong', text: `${san} is not the move here. The arrow shows ${want}.` }); return; }
+    if (phase === 'learn') { setMsg({ kind: 'wrong', text: `${san} is not the move here. The arrow shows ${want}.` }); return 'wrong'; }
     setMisses(misses + 1); setTries(tries + 1);
     setMsg({ kind: 'wrong', text: tries === 0 ? `${san} is not it. Try once more.` : `The move is ${want}. ${noteFor(line, ply)}` });
+    return 'wrong';
   }
   function reveal() { setMisses(misses + 1); setTries(2); setMsg({ kind: 'wrong', text: `The move is ${line.moves[ply]}. ${noteFor(line, ply)}` }); }
 
@@ -124,7 +125,7 @@ export function LineTrainer({ course, line: initial, mode, puzzle, skip = 0, onD
   return (
     <div className="trainer">
       <div>
-        <Board fen={fens.f[shown]} side={side} movable={mine && view === null ? side : null} lastMove={fens.last[shown]} shapes={shapes} onMove={play} />
+        <Board fen={fens.f[shown]} side={side} movable={mine && view === null ? side : null} lastMove={fens.last[shown]} shapes={shapes} onMove={play} quiet={replay} />
         <div className="board-foot">
           <span>{name ? <><b>{name.eco}</b> {name.name}</> : 'Starting position'}</span>
           <span className="nav-moves">

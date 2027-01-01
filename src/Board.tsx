@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Chessground } from 'chessground';
 import type { Api } from 'chessground/api';
 import type { DrawShape } from 'chessground/draw';
 import type { Key } from 'chessground/types';
 import { Chess } from 'chess.js';
+import { sound } from './sound';
+import { soundBetween } from './sounds.mjs';
 import type { Side } from './types';
 
 export type Shape = [from: string, to: string | null, brush: 'green' | 'red' | 'blue' | 'yellow'];
@@ -15,18 +18,24 @@ interface Props {
   movable?: Side | 'both' | null;
   lastMove?: [string, string] | null;
   shapes?: Shape[];
-  onMove?: (san: string) => void;
+  /** Answer 'wrong' to mark the move as a mistake before the piece goes back. */
+  onMove?: (san: string) => 'wrong' | void;
+  /** Change position without a sound. */
+  quiet?: boolean;
   /** Small mark on the corner of a square, such as the rating of the last move. */
   badge?: { square: string; className: string; text: string } | null;
 }
 
 /** Chess board with drag, click-to-move, touch and arrows. Pawns promote to a queen. */
-export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove, badge }: Props) {
+export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove, badge, quiet = false }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const move = useRef(onMove);
   move.current = onMove;
   const draw = useRef(() => {});
+  const shown = useRef({ fen, last: lastMove });
+  const back = useRef(0);
+  const [miss, setMiss] = useState<{ square: string; n: number } | null>(null);
   const shapeKey = JSON.stringify(shapes);
 
   useEffect(() => {
@@ -34,6 +43,7 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
     const ro = new ResizeObserver(() => { if (el.current?.clientWidth) { api.current?.redrawAll(); draw.current(); } });
     ro.observe(el.current!);
     return () => {
+      clearTimeout(back.current);
       ro.disconnect();
       // A redraw may still be queued for the next frame, when the removed board has no size to place arrows on.
       if (api.current) api.current.state.drawable.autoShapes = [];
@@ -41,7 +51,17 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
     };
   }, []);
 
+  // Every change of position is heard here, so all boards sound alike however the move was made.
   useEffect(() => {
+    const was = shown.current;
+    shown.current = { fen, last: lastMove };
+    const kind = (lastMove || was.last) && soundBetween(was.fen, fen, lastMove);
+    if (kind && !quiet) sound(kind);
+    if (kind) setMiss(null);
+  }, [fen]);
+
+  useEffect(() => {
+    clearTimeout(back.current);
     const chess = new Chess(fen);
     const turn: Side = chess.turn() === 'w' ? 'white' : 'black';
     const can = movable === 'both' || movable === turn;
@@ -55,9 +75,14 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
           after: (from, to) => {
             const c = new Chess(fen);
             const m = c.move({ from, to, promotion: 'q' });
-            // The parent decides whether the move stands; put the old position back until it does.
-            api.current!.set({ fen, turnColor: turn });
-            move.current?.(m.san);
+            // The parent decides whether the move stands. If it does not, the piece goes back and can be moved again.
+            let answer: 'wrong' | void;
+            flushSync(() => { answer = move.current?.(m.san); });
+            if (shown.current.fen !== fen) return;
+            const undo = () => api.current?.set({ fen, turnColor: turn, check: chess.inCheck(), lastMove: lastMove ? (lastMove as Key[]) : undefined, movable: { dests } });
+            if (answer! !== 'wrong') return undo();
+            setMiss((x) => ({ square: to, n: (x?.n ?? 0) + 1 }));
+            back.current = window.setTimeout(undo, 260);
           },
         },
       },
@@ -73,10 +98,15 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
   };
   useEffect(() => draw.current(), [shapeKey, fen]);
 
-  return <div className="board" role="img" aria-label={describe(fen, side)}><div ref={el} />
-    {badge && <span className={`board-badge ${badge.className}`} aria-hidden="true" style={corner(badge.square, side)}>{badge.text}</span>}</div>;
+  return <div className={`board${miss ? ` miss-${miss.n % 2}` : ''}`} role="img" aria-label={describe(fen, side)}><div ref={el} />
+    {miss && <i key={miss.n} className="board-miss" aria-hidden="true" style={place(miss.square, side)} />}
+    {badge && <span key={badge.square + badge.text + fen} className={`board-badge ${badge.className}`} aria-hidden="true" style={corner(badge.square, side)}>{badge.text}</span>}</div>;
 }
 
+function place(square: string, side: Side) {
+  const file = square.charCodeAt(0) - 97, rank = +square[1] - 1;
+  return { left: `${(side === 'white' ? file : 7 - file) * 12.5}%`, top: `${(side === 'white' ? 7 - rank : rank) * 12.5}%` };
+}
 function corner(square: string, side: Side) {
   const file = square.charCodeAt(0) - 97, rank = +square[1] - 1;
   return { left: `${(side === 'white' ? file + 1 : 8 - file) * 12.5}%`, top: `${Math.max(1, (side === 'white' ? 7 - rank : rank) * 12.5)}%` };

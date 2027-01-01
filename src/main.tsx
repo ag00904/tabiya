@@ -7,7 +7,8 @@ import './style.css';
 import { startCloud } from './cloud';
 import { loadLibrary } from './data';
 import { dueLines, field, useData } from './store';
-import { AccountMenu, Empty, useRoute } from './ui';
+import { startClickSounds } from './sound';
+import { AccountMenu, Empty, SoundButton, useRoute } from './ui';
 import { Analysis } from './pages/Analysis';
 import { CoursePage, Courses, Opening, Openings } from './pages/Library';
 import { GameReview } from './pages/GameReview';
@@ -34,7 +35,7 @@ function App() {
       <header className="top">
         <a className="logo" href="#/">Tabiya</a>
         <nav aria-label="Main">{NAV.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={page === id || (id === 'courses' && page === 'course') || (id === 'openings' && page === 'opening') ? 'page' : undefined}>{label}</a>)}</nav>
-        <div className="top-right">{due > 0 && <a className="due" href="#/practice">{due} due</a>}<a href="#/settings">Settings</a><AccountMenu /></div>
+        <div className="top-right">{due > 0 && <a className="due" href="#/practice">{due} due</a>}<SoundButton /><a href="#/settings">Settings</a><AccountMenu /></div>
       </header>
       <main><Boundary key={key}>{view}</Boundary></main>
       <footer>Not affiliated with chess.com. Free software under the GPL. Opening names from lichess, engine by Stockfish.</footer>
@@ -54,4 +55,5 @@ function Boot() {
   if (state === 'ready') return <App />;
   return <main>{state === 'loading' ? <p className="muted loading">Loading openings</p> : <Empty title="The openings did not load"><button className="primary" onClick={() => location.reload()}>Try again</button></Empty>}</main>;
 }
+startClickSounds();
 createRoot(document.getElementById('root')!).render(<StrictMode><Boot /></StrictMode>);

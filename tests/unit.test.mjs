@@ -6,6 +6,7 @@ import { hash, parseLine, parsePgn, posKey } from '../src/chesslib.mjs';
 import { idea } from '../scripts/lib/ideas.mjs';
 import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
 import { century, opera } from './games.mjs';
+import { LENGTH, render, soundBetween, soundOf } from '../src/sounds.mjs';
 import { canonical, emptyState, mergeStates } from '../src/merge.mjs';
 
 test('parseLine reads notes and puzzle marks', () => {
@@ -143,4 +144,29 @@ test('accuracy is 100 for a perfect game and falls with a blunder', () => {
   const acc = Array(20).fill(100); acc[4] = 10;
   const r = accuracies(Array.from({ length: 21 }, (_, i) => (i < 5 ? 50 : 20)), acc);
   assert.ok(r.white < 75); assert.equal(r.black, 100); assert.equal(winPct(0), 50);
+});
+
+test('each kind of move has its own sound', () => {
+  assert.deepEqual(['e4', 'exd5', 'O-O', 'O-O-O', 'Bb5+', 'Nxf7+', 'O-O-O+', 'a8=Q', 'bxa8=Q+', 'Qxf7#'].map(soundOf), ['move', 'capture', 'castle', 'castle', 'check', 'check', 'check', 'promote', 'check', 'mate']);
+});
+
+test('a board finds the sound between two positions', () => {
+  const c = new Chess(), fens = [c.fen()], last = [null];
+  for (const m of ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qe5+']) { const x = c.move(m); fens.push(c.fen()); last.push([x.from, x.to]); }
+  assert.deepEqual(fens.slice(1).map((f, i) => soundBetween(fens[i], f, last[i + 1])), ['move', 'move', 'capture', 'capture', 'move', 'check']);
+  assert.equal(soundBetween(fens[4], fens[3], last[3]), 'move', 'a step back is a plain move');
+  assert.equal(soundBetween(fens[0], fens[6], last[6]), 'move', 'so is a jump');
+  assert.equal(soundBetween(fens[2], fens[2], last[2]), null);
+  assert.equal(soundBetween('7k/P7/8/8/8/8/8/K7 w - - 0 1', '1N5k/8/8/8/8/8/8/K7 b - - 0 1', ['a7', 'b8']), 'move');
+  assert.equal(soundBetween('8/P6k/8/8/8/8/8/K7 w - - 0 1', 'N7/7k/8/8/8/8/8/K7 b - - 0 1', ['a7', 'a8']), 'promote');
+});
+
+test('sounds are audible, never clip and end in silence', () => {
+  assert.equal(new Set(Object.values(LENGTH)).size, Object.keys(LENGTH).length);
+  for (const kind of Object.keys(LENGTH)) for (const rate of [44100, 48000]) {
+    const s = render(kind, rate), peak = s.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    assert.equal(s.length, Math.round(LENGTH[kind] * rate));
+    assert.ok(peak > 0.03 && peak < 0.95, `${kind} peaks at ${peak}`);
+    assert.ok(Math.abs(s.at(-1)) < 1e-6);
+  }
 });

@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { games, mockChesscom } from './fixtures.mjs';
 import { century, opera } from './games.mjs';
+import { LENGTH } from '../src/sounds.mjs';
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -177,6 +178,35 @@ await step('a game is picked from chess.com, lichess, a link or a file', async (
   await box.fill('1. e4 e5 2. Qh7'); await go.click(); await p.getByText('This is not a PGN the site can read.').waitFor();
   await box.fill('https://lichess.org/abcdEFGH/black#12'); await go.click(); await p.locator('.summary').waitFor({ timeout: 60000 }); assert.match(asked.at(-1), /export\/abcdEFGH\?/); assert.equal((await marks(p))[33], 'Be6, Brilliant');
   await p.getByText('All games').click(); await p.getByLabel('PGN file').setInputFiles({ name: 'two.pgn', mimeType: 'text/plain', buffer: Buffer.from(`${opera}\n\n${century}`) }); await p.getByText('Games in this file').waitFor();
+});
+/** A page that writes down which sounds it plays. Every sound has its own length. */
+async function listen() {
+  const p = await open();
+  await p.addInitScript((lengths) => {
+    window.heard = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) { window.heard.push(Object.keys(lengths).find((k) => Math.abs(lengths[k] - this.buffer.duration) < 0.002)); return start.apply(this, a); };
+  }, LENGTH);
+  return p;
+}
+const heard = async (p, want) => { await p.waitForFunction((n) => window.heard.length >= n, want.length, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(80); assert.deepEqual(await p.evaluate(() => window.heard.splice(0)), want); };
+const squares = async (p, flip = false) => { const b = await p.locator('cg-board').boundingBox(), q = b.width / 8; return (s) => { const f = s.charCodeAt(0) - 97, r = +s[1] - 1; return [b.x + ((flip ? 7 - f : f) + 0.5) * q, b.y + ((flip ? r : 7 - r) + 0.5) * q]; }; };
+await step('moves, captures, castling, checks and mate each have a sound', async () => {
+  const p = await listen(); await goto(p, '/analysis'); await p.getByRole('button', { name: 'Engine on' }).click(); await heard(p, ['click']);
+  const sq = await squares(p), play = async (a, b) => { await p.mouse.click(...sq(a)); await p.mouse.click(...sq(b)); };
+  for (const [a, b, s] of [['e2', 'e4', 'move'], ['e7', 'e5', 'move'], ['g1', 'f3', 'move'], ['b8', 'c6', 'move'], ['f1', 'c4', 'move'], ['g8', 'f6', 'move'], ['e1', 'g1', 'castle'], ['f6', 'e4', 'capture'], ['c4', 'f7', 'check']]) { await play(a, b); await heard(p, [s]); }
+  // Dragging works like clicking.
+  await p.mouse.move(...sq('e8')); await p.mouse.down(); await p.mouse.move(...sq('e7'), { steps: 4 }); assert.equal(await p.locator('piece.dragging').count(), 1); await snap(p, '18-dragging'); await p.mouse.up(); await heard(p, ['move']);
+  await p.getByRole('button', { name: 'Previous move' }).click(); await heard(p, ['move']);
+  await goto(p, '/analysis?moves=e4,e5,Bc4,Nc6,Qh5,Nf6'); await play('h5', 'f7'); await heard(p, ['mate']);
+  await p.getByRole('button', { name: 'Sounds' }).click(); await p.getByRole('button', { name: 'Previous move' }).click(); await heard(p, []);
+  await p.reload(); await p.getByRole('button', { name: 'Sounds' }).click(); await heard(p, ['click']);
+});
+await step('a wrong move with the mouse is marked, goes back, and can be tried again', async () => {
+  const p = await listen(); await goto(p, '/train/italian?mode=practice'); const sq = await squares(p), play = async (a, b) => { await p.mouse.click(...sq(a)); await p.mouse.click(...sq(b)); };
+  await p.waitForTimeout(300); // the board settles
+  await play('a2', 'a3'); await p.locator('.board-miss').waitFor({ state: 'attached' }); await snap(p, '19-wrong-move'); await p.getByText('a3 is not it').waitFor(); await heard(p, ['wrong']);
+  await p.waitForTimeout(600); await play('e2', 'e4'); await p.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length >= 2); await heard(p, ['move', 'move']);
 });
 await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course'); });
 await step('phone layout has no sideways scroll', async () => {

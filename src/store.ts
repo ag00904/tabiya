@@ -5,7 +5,7 @@ import type { Course, Plan, Report } from './types';
 
 export interface CardState { card: Card; last: number; reviews: number; misses: number }
 export interface LinkedAccount { username: string; avatar?: string }
-interface Fields { plan: Plan | null; report: Report | null; chesscom: LinkedAccount | null; dailyGoal: number; theme: 'auto' | 'light' | 'dark'; sound: boolean }
+interface Fields { plan: Plan | null; report: Report | null; chesscom: LinkedAccount | null; dailyGoal: number; theme: 'auto' | 'light' | 'dark'; sound: boolean; clicks: boolean }
 type Stamped<T> = { t: number; value: T };
 
 export interface Data {
@@ -18,7 +18,7 @@ export interface Data {
 }
 
 const KEY = 'tabiya';
-const DEFAULTS: Fields = { plan: null, report: null, chesscom: null, dailyGoal: 5, theme: 'auto', sound: true };
+const DEFAULTS: Fields = { plan: null, report: null, chesscom: null, dailyGoal: 5, theme: 'auto', sound: true, clicks: true };
 
 function read(): Data {
   try { return { ...emptyState(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return emptyState(); }

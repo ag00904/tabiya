@@ -9,7 +9,7 @@ import { uciToSan } from '../review';
 import { field, setField, useData } from '../store';
 import type { MoveClass, Rated } from '../rate.mjs';
 import type { Side } from '../types';
-import { Meter, sound } from '../ui';
+import { Meter } from '../ui';
 
 const SOURCES = [['chesscom', 'chess.com'], ['lichess', 'lichess'], ['pgn', 'PGN or link']] as const;
 type Source = (typeof SOURCES)[number][0];
@@ -263,7 +263,7 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
           <div className="with-bar">
             <div className={`evalbar ${side}`} role="img" aria-label={top ? `Evaluation ${formatEval(top as Eval)}` : 'No evaluation'}><i style={{ height: `${chance}%` }} /></div>
             <Board fen={pos.fen} side={side} movable="both" lastMove={pos.last} shapes={shapes} badge={move ? { square: game.squares[at - 1][1], className: `c-${move.cls}`, text: GLYPH[move.cls] } : null}
-              onMove={(san) => { sound('move'); if (!tried.length && game.sans[at] === san) jump(at + 1); else setTried([...tried, san]); }} />
+              onMove={(san) => { if (!tried.length && game.sans[at] === san) jump(at + 1); else setTried([...tried, san]); }} />
           </div>
           {bar(side)}
           <div className="board-foot"><span>{opening ? <><b>{opening.eco}</b> {opening.name}</> : ''}</span>

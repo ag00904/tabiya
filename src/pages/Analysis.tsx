@@ -7,7 +7,6 @@ import { hash } from '../chesslib.mjs';
 import { uciToSan } from '../review';
 import { getData, setCustom } from '../store';
 import { MoveList } from '../Trainer';
-import { sound } from '../ui';
 import type { Course, Side } from '../types';
 
 export function Analysis({ query }: { query: URLSearchParams }) {
@@ -47,7 +46,7 @@ export function Analysis({ query }: { query: URLSearchParams }) {
   }, [pos.fen, on, engineTurn]);
 
   function play(san: string) {
-    sound('move'); setSaved('');
+    setSaved('');
     if (moves[at] === san) { setAt(at + 1); return; }
     setMoves([...moves.slice(0, at), san]); setAt(at + 1);
   }

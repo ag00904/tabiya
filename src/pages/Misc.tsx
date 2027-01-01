@@ -108,7 +108,8 @@ export function Settings() {
       <div className="panel stack"><h2>Training</h2>
         <label>Lines per day<select value={field('dailyGoal', data)} onChange={(e) => setField('dailyGoal', +e.target.value)}>{[3, 5, 10, 15, 20].map((n) => <option key={n}>{n}</option>)}</select></label>
         <label>Appearance<select value={field('theme', data)} onChange={(e) => setField('theme', e.target.value as 'auto')}><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-        <label className="check"><input type="checkbox" checked={field('sound', data)} onChange={(e) => setField('sound', e.target.checked)} />Move sounds</label></div>
+        <label className="check"><input type="checkbox" checked={field('sound', data)} onChange={(e) => setField('sound', e.target.checked)} />Sounds</label>
+        <label className="check"><input type="checkbox" disabled={!field('sound', data)} checked={field('clicks', data)} onChange={(e) => setField('clicks', e.target.checked)} />Soft click on buttons and links</label></div>
       <div className="panel stack"><h2>Your progress</h2>
         <p>{user ? `Saved to ${user.email} and on this device.` : `Saved in this browser${cloudEnabled ? '. Sign in to keep it on every device.' : '. Download a backup to move it to another device.'}`}</p>
         {!user && <GoogleButton />}

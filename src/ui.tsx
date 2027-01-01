@@ -90,19 +90,14 @@ export function AccountMenu() {
   );
 }
 
-let audio: AudioContext | null = null;
-/** Short wooden tick for moves and a lower tone for mistakes. */
-export function sound(kind: 'move' | 'wrong' | 'done') {
-  if (!field('sound')) return;
-  try {
-    audio ??= new AudioContext();
-    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-    o.type = kind === 'move' ? 'triangle' : 'sine';
-    o.frequency.setValueAtTime(kind === 'move' ? 420 : kind === 'wrong' ? 170 : 620, t);
-    if (kind === 'move') o.frequency.exponentialRampToValueAtTime(140, t + 0.05);
-    g.gain.setValueAtTime(0.18, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + (kind === 'move' ? 0.07 : 0.22));
-    o.connect(g).connect(audio.destination);
-    o.start(t); o.stop(t + 0.25);
-  } catch { /* no audio available */ }
+/** Turns every sound on or off from any page. */
+export function SoundButton() {
+  const on = field('sound', useData());
+  return (
+    <button className="sound-button" aria-label="Sounds" aria-pressed={on} title={on ? 'Turn sounds off' : 'Turn sounds on'} onClick={() => setField('sound', !on)}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />{on ? <path d="M15 9a4 4 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+      </svg>
+    </button>
+  );
 }

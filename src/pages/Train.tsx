@@ -4,7 +4,9 @@ import { Board } from '../Board';
 import { catalogueCourse, findCourse, lib, loadNotes, sideOfPly } from '../data';
 import { dueLines, field, getData, personalCourses, recordTrial, useData } from '../store';
 import { LineTrainer, sideFor, type Mode } from '../Trainer';
-import { Empty, go, sound } from '../ui';
+import { sound } from '../sound';
+import { soundOf } from '../sounds.mjs';
+import { Empty, go } from '../ui';
 import type { Course, Line } from '../types';
 
 const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -156,10 +158,11 @@ function TimeTrial({ course, back }: { course: Course; back: string }) {
     <>
       <nav className="crumbs"><a href={back}>← {course.name}</a></nav>
       <div className="trainer">
-        <Board fen={view.fen} side={side} lastMove={view.last} movable={left > 0 && !over && !answer ? side : null} onMove={(san) => {
-          if (pos.ok.has(san)) { sound('move'); setScore(score + 1); setI(i + 1); } else {
+        <Board fen={view.fen} side={side} lastMove={view.last} movable={left > 0 && !over && !answer ? side : null} quiet onMove={(san) => {
+          if (pos.ok.has(san)) { sound(soundOf(san)); setScore(score + 1); setI(i + 1); } else {
             sound('wrong'); setStrikes(strikes + 1); setAnswer([...pos.ok].join(' or '));
             setTimeout(() => { setAnswer(null); setI((x) => x + 1); }, 1600);
+            return 'wrong';
           }
         }} />
         <section className="coach" aria-live="polite">
