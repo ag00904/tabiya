@@ -5,7 +5,8 @@ import { Chess } from 'chess.js';
 import { hash, posKey, slug } from '../src/chesslib.mjs';
 import { createEngine } from './lib/engine.mjs';
 import { loadPopular } from './lib/popular.mjs';
-import { idea, label, uci } from './lib/ideas.mjs';
+import { uci } from './lib/ideas.mjs';
+import { notesByPosition, openingNotes } from './lib/notes.mjs';
 import { readNotes } from './lib/courses-text.mjs';
 
 const [popFile, shardArg = '0/1'] = process.argv.slice(2);
@@ -13,7 +14,7 @@ const [shard, shards] = shardArg.split('/').map(Number);
 const NODES = 20000, FREE = 8000, DEPTH = 24;
 const engine = createEngine(`${process.env.CACHE ?? '/tmp'}/openings-${shard}.jsonl`);
 const popular = loadPopular(popFile);
-const written = new Map(readNotes().map(({ moves, note }) => { const c = new Chess(); moves.slice(0, -1).forEach((m) => c.move(m)); return [`${posKey(c.fen())} ${moves.at(-1)}`, note]; }));
+const written = notesByPosition(readNotes());
 const fams = new Map();
 for (const f of 'abcde') for (const row of fs.readFileSync(`data/${f}.tsv`, 'utf8').trim().split('\n').slice(1)) {
   const [, name, pgn] = row.split('\t'), fam = slug(name.split(':')[0].split(',')[0].trim());
@@ -36,26 +37,7 @@ for (const [fam, ls] of mine) {
       const best = [...ok].sort((a, b) => (pop.get(b) ?? 0) - (pop.get(a) ?? 0))[0];
       moves.push(c.move((pop.get(best) ?? 0) >= 4 ? best : ok[0]).san);
     }
-    const n = [], b = new Chess();
-    let prev = null;
-    for (const san of moves) {
-      const fen = b.fen(), k = `${posKey(fen)} ${san}`;
-      const m = b.move(san);
-      if (!index.has(k)) {
-        const top = (await engine.evaluate(fen, NODES, 3))[0], after = b.isGameOver() ? null : (await engine.evaluate(b.fen(), NODES, 3))[0];
-        const o = { you: null, prev, after, loss: after ? Math.max(0, top.cp + after.cp) : 0, punish: after?.pv };
-        if (after && !b.inCheck()) {
-          const f = b.fen().split(' '); f[1] = m.color; f[3] = '-';
-          const x = new Chess(f.join(' '));
-          if (!x.isGameOver() && !x.inCheck()) {
-            const t = (await engine.evaluate(x.fen(), FREE, 1))[0], tm = t && uci(x, t.pv[0]);
-            if (tm && t.cp + after.cp > 160 && (tm.captured || t.cp > 9000)) o.ownThreat = { to: tm.to, label: tm.san.includes('#') ? `mate with ${label(tm)}` : label(tm) };
-          }
-        }
-        index.set(k, texts.push(written.get(k) ?? idea(fen, san, o)) - 1);
-      }
-      n.push(index.get(k)); prev = m;
-    }
+    const n = await openingNotes(moves, { texts, index }, { engine, popular, byPos: written, nodes: NODES, free: FREE });
     lines[hash(start.join(' '))] = { moves: moves.join(' '), n };
   }
   fs.writeFileSync(`generated/openings/${fam}.json`, JSON.stringify({ lines, texts }));

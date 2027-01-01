@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Chessground } from 'chessground';
 import type { Api } from 'chessground/api';
@@ -38,7 +38,8 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
   const [miss, setMiss] = useState<{ square: string; n: number } | null>(null);
   const shapeKey = JSON.stringify(shapes);
 
-  useEffect(() => {
+  // A layout effect, because it is cleaned up before the next frame. A plain effect can be cleaned up after it.
+  useLayoutEffect(() => {
     api.current = Chessground(el.current!, { animation: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 220 }, drawable: { enabled: true } });
     const ro = new ResizeObserver(() => { if (el.current?.clientWidth) { api.current?.redrawAll(); draw.current(); } });
     ro.observe(el.current!);

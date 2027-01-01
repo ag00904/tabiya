@@ -77,6 +77,8 @@ npm run data
 npm run check:content
 ```
 
+To rewrite only the notes, and keep every line as it is, run `write-notes.mjs` the same way as the two scripts above.
+
 ## Engines
 
 The site ships two builds of Stockfish 19. The small one (2 MB) runs the lessons, the opening check and the analysis board.

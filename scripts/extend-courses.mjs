@@ -5,7 +5,8 @@ import { Chess } from 'chess.js';
 import { posKey } from '../src/chesslib.mjs';
 import { createEngine } from './lib/engine.mjs';
 import { loadPopular } from './lib/popular.mjs';
-import { idea, label, uci } from './lib/ideas.mjs';
+import { uci } from './lib/ideas.mjs';
+import { courseNotes, notesByPosition } from './lib/notes.mjs';
 import { readCourses, readNotes } from './lib/courses-text.mjs';
 
 const [popFile, shardArg = '0/1', only] = process.argv.slice(2);
@@ -38,7 +39,7 @@ async function grow(course) {
     const { key } = at(moves.slice(0, -1));
     if (moves.length % 2 === (me ? 0 : 1) && !chosen.has(key)) chosen.set(key, new Set([moves.at(-1)]));
   }
-  const byPos = new Map(extra.map((x) => { const p = at(x.moves.slice(0, -1)); return [`${p.key} ${x.moves.at(-1)}`, x.note]; }));
+  const byPos = notesByPosition(extra);
 
   /** The student's move: the written one, otherwise the most played move the engine also likes. */
   async function studentMove(fen, key) {
@@ -116,7 +117,7 @@ async function grow(course) {
   const num = (moves, i) => `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${moves[i]}`;
   const lcp = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
   const base = done.filter((d) => d.base);
-  const lines = [], texts = [], index = new Map(), cost = new Map();
+  const lines = [];
   const used = new Set();
   for (const d of done) {
     if (d.base) { lines.push(d); used.add(d.name); continue; }
@@ -131,74 +132,19 @@ async function grow(course) {
     lines.push({ ...d, id: `${course.id}/${posKey(at(d.from).fen)}${d.from.length}`, name, chapter: parent.b.chapter, parent: parent.b.id });
   }
 
-  // ---- an explanation for every move
-  const stats = { written: 0, made: 0 };
-  async function explain(moves, i) {
-    const path = moves.slice(0, i + 1).join(' '), before = at(moves.slice(0, i)), k = `${before.key} ${moves[i]}`;
-    if (index.has(k)) return index.get(k);
-    const mine = i % 2 === me, a = new Chess(before.fen), m = a.move(moves[i]);
-    const top = await engine.evaluate(before.fen, mine ? PICK : CHECK, mine ? 3 : 1);
-    const after = a.isGameOver() ? null : (await engine.evaluate(a.fen(), mine ? CHECK : PICK, mine ? 1 : 3))[0];
-    const loss = after ? Math.max(0, top[0].cp + after.cp) : 0;
-    cost.set(k, loss);
-    const w = written.get(path), own = w && (w.length >= 60 || !byPos.has(k)) ? w : byPos.get(k);
-    const o = { you: course.side[0], prev: before.prev, after, loss, punish: after?.pv };
-    // What would the mover do with another free move? That is the threat.
-    const free = async (fen) => {
-      const f = fen.split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-';
-      const c = new Chess(); try { c.load(f.join(' ')); } catch { return null; }
-      if (c.inCheck() || c.isGameOver()) return null;
-      const e = (await engine.evaluate(c.fen(), CHECK, 1))[0];
-      return e && { cp: e.cp, move: uci(c, e.pv[0]) };
-    };
-    if (!a.inCheck() && after) {
-      const t = await free(a.fen());
-      if (t?.move && t.cp + after.cp > 160 && (t.move.captured || t.cp > 9000)) o.ownThreat = { to: t.move.to, label: t.cp > 9000 && t.move.san.includes('#') ? `mate with ${label(t.move)}` : label(t.move) };
-    }
-    if (mine && !new Chess(before.fen).inCheck()) {
-      const t = await free(before.fen);
-      if (t?.move && t.cp + top[0].cp > 130 && (t.move.captured || t.cp > 9000)) {
-        const again = new Chess(a.fen()); let still = false;
-        try { const x = again.move(t.move.san); still = !!x && after.cp > -top[0].cp + 80; } catch { /* no longer possible */ }
-        o.threat = { label: label(t.move), still };
-      }
-    }
-    const pop = popular(before.key);
-    if (!mine) o.share = i >= start && pop.n >= 20 ? pop.moves.find((x) => x.san === moves[i])?.share : undefined;
-    else if (pop.n >= 12) for (const x of pop.moves.slice(0, 4)) {
-      if (x.san === moves[i] || x.share < 0.1 || chosen.get(before.key)?.has(x.san)) continue;
-      const c = new Chess(before.fen); c.move(x.san);
-      if (c.isGameOver()) continue;
-      const r = (await engine.evaluate(c.fen(), CHECK, 1))[0], lost = top[0].cp + r.cp;
-      if (lost >= 90) { o.trap = { san: x.san, share: x.share, loss: lost, reply: r.pv[0] }; break; }
-    }
-    const auto = idea(before.fen, moves[i], o);
-    let text = auto;
-    if (own) {
-      stats.written++;
-      // Written notes come first; a warning about a popular mistake is still worth adding.
-      const warn = auto.match(/Avoid [^]*$/)?.[0], bad = auto.match(/It is a mistake[^]*$/)?.[0];
-      // A short note gets the rest of the idea from the board, leaving out what it already says.
-      const more = own.length < 45 ? (auto.match(/[^ ][^]*?\.(?= [A-Z]|$)/g) ?? []).filter((x) => !/^(Avoid|It is a mistake|Answers|Blocks|The square is|\d+%)/.test(x) && !/ modest/.test(x) && !own.toLowerCase().includes(x.split(' ')[0].toLowerCase().slice(0, 4)) && !(/^(Takes|Trades|Recaptures)/.test(x) && /take|capture|trade/i.test(own)) && !(/^(Hits|Attacks)/.test(x) && /hit|attack|challenge/i.test(own))).slice(0, 2) : [];
-      text = (own.length < 12 ? auto : [own, ...more].join(' ')) + (own.length < 12 ? '' : warn ? ` ${warn}` : bad && !/mistake|loses|losing|greedy/i.test(own) ? ` ${bad}` : '');
-      if (text.length < 40) text = `${own} ${auto}`;
-    } else stats.made++;
-    texts.push(text); index.set(k, texts.length - 1);
-    return texts.length - 1;
-  }
   // Each written line is followed by the lines that branch off it, most common first.
   const ordered = base.flatMap((b) => [b, ...lines.filter((l) => l.parent === b.id).sort((x, y) => y.prob - x.prob)]);
+  const { texts, notes, cost } = await courseNotes(course, ordered, { engine, popular, written, byPos, chosen, start, pick: PICK, check: CHECK });
   const out = [];
-  for (const l of ordered) {
-    const n = [];
-    for (let i = 0; i < l.moves.length; i++) n.push(await explain(l.moves, i));
+  for (const [nth, l] of ordered.entries()) {
+    const n = notes[nth];
     // A reply that throws the game away makes a good puzzle.
     if (l.from && l.moves.length > l.from.length + 3 && cost.get(`${at(l.from.slice(0, -1)).key} ${l.from.at(-1)}`) >= 170) l.puzzleFrom = l.from.length;
     out.push({ id: l.id, name: l.name, chapter: l.chapter, parent: l.parent, moves: l.moves.join(' '), p: l.puzzleFrom ?? undefined, f: l.from?.length, n });
   }
   fs.writeFileSync(`generated/courses/${course.id}.json`, JSON.stringify({ lines: out, texts }));
   const L = out.map((l) => l.moves.split(' ').length / 2);
-  console.log(`${course.id}: ${out.length} lines, average ${(L.reduce((a, b) => a + b) / L.length).toFixed(1)} moves, ${stats.written} written notes, ${stats.made} made, ${engine.searches} searches`);
+  console.log(`${course.id}: ${out.length} lines, average ${(L.reduce((a, b) => a + b) / L.length).toFixed(1)} moves, ${texts.length} notes, ${engine.searches} searches`);
 }
 fs.mkdirSync('generated/courses', { recursive: true });
 const todo = courses.filter((c, i) => (only ? only.split(',').includes(c.id) : i % shards === shard));
