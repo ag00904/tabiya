@@ -108,7 +108,7 @@ await step('a wrong move is explained and a hint costs a slip', async () => {
   await goto(main, `/train/italian?mode=practice&line=${encodeURIComponent(l.id)}`);
   await playLine(main, l.moves.slice(0, 4), 'white');
   await main.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length === 4);
-  await type(main, 'Nxe5'); await main.getByText(/Nxe5 runs into 3\.\.\. Nxe5, which takes the knight on e5/).waitFor({ timeout: 25000 }); await snap(main, '05c-why');
+  await type(main, 'Nxe5'); await main.getByText(/White gives up the knight for only a pawn, because \.\.\.Nxe5 takes back\. It leaves you about \d/).waitFor({ timeout: 25000 }); await snap(main, '05c-why');
   await type(main, 'Bc4');
   await main.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length === 6);
   await main.getByRole('button', { name: 'Hint' }).click(); await main.getByRole('button', { name: 'Show move' }).click(); await main.getByText(/The move is Ng5/).waitFor();
@@ -155,6 +155,8 @@ await step('one game is reviewed with the full-strength engine', async () => {
   const m = await marks(main); assert.equal(m.length, 33); assert.equal(m[24], 'Rxd7, Brilliant'); assert.equal(m[30], 'Qb8+, Brilliant'); console.log('     ratings:', m.join(' | ')); assert.match(m[11], /Mistake|Blunder/);
   await main.keyboard.press('ArrowRight'); await main.locator('time', { hasText: '10:00' }).waitFor();
   await main.getByRole('button', { name: 'Next key moment' }).click();
+  // A mistake says what goes wrong, what was better and how the game could go on.
+  await main.locator('.game-moves button').nth(11).click(); await main.locator('.verdict p', { hasText: 'was better.' }).waitFor(); await main.getByText('After the move').waitFor(); assert.match(await main.locator('.verdict p').first().innerText(), /f7|Qb3/); await snap(main, '16-game-mistake-full');
   await main.locator('.game-moves button').nth(30).click(); await main.getByText('Offers the queen on b8, and it works.').waitFor(); await main.locator('.board-badge').waitFor(); await snap(main, '16-game-review-full');
 });
 await step('a review survives a reload and lets you try your own moves', async () => {

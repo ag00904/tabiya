@@ -165,7 +165,7 @@ e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 | Takes back and attacks
 e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4 c3 | Asks the knight on d4 to leave at once. White keeps the extra pawn while Black looks for tricks.
 e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 | Black must take, since the queen and the rook were both attacked. Now the king has to walk in front of its own army.
 e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 | Develops to the active diagonal and prepares to castle. Both sides have protected their centre pawn.
-e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 | A modest square, but a safe one: the bishop guards g5 and Black castles next.
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 | A modest square, but a safe one: Black castles next, and then Ng5 is no longer dangerous because the rook helps to guard f7.
 e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O | Castles first and keeps every plan open. Re1, c3 and a later d4 are White's usual build-up.
 e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 | Opens the centre early. It frees Black's pieces but leaves e5 harder to defend.
 e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 | Takes, because the pawn on e5 has lost its support and becomes a target.
@@ -289,7 +289,7 @@ e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 | Develops and prepares d4 and Bc4. White uses the m
 e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 | Develops towards the centre and prepares ...c6, which gives the queen a way back.
 e4 d5 exd5 Qxd5 Nf3 Bg4 | Pins the knight before White has a chance to chase the queen.
 e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 | Breaks the pin and prepares to castle.
-e4 d5 exd5 Qxd5 d4 | Takes the centre, but leaves d4 as a target for the queen and the c6 knight.
+e4 d5 exd5 Qxd5 d4 | Takes the centre, but leaves d4 as a target for the queen and a knight on c6.
 e4 d5 exd5 Qxd5 d4 Nc6 | Develops and attacks d4 a second time.
 e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 h3 | Stops ...Bg4 and ...Ng4. White plans a slow build-up and does not want the f3 knight pinned.
 e4 e5 f4 Nc6 | Defends e5 and develops instead of taking. White keeps the tension with Nf3.

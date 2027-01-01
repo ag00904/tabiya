@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Chess } from 'chess.js';
 import { Board, type Shape } from '../Board';
 import { getGames, getProfile } from '../chesscom';
-import { numbered } from '../data';
+import { loadIdeas, numbered } from '../data';
 import { Engine, formatEval, loadFullEngine, winPct, type Eval } from '../engine';
 import { analyseGame, CLASSES, comment, forgetReview, GLYPH, infoOf, LABEL, lichessGame, lichessGames, lichessId, parseGameText, rate, savedReviews, saveReview, splitPgn, type GameInfo, type ParsedGame, type SavedLine, type SavedReview } from '../gamereview';
 import { uciToSan } from '../review';
 import { field, setField, useData } from '../store';
+import type { Commentary } from '../commentary.mjs';
 import type { MoveClass, Rated } from '../rate.mjs';
 import type { Side } from '../types';
 import { Meter } from '../ui';
@@ -204,6 +205,8 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
   }, [game, at, tried]);
   const thinking = (live || tried.length > 0) && !pos.over;
 
+  const [, setReady] = useState(false);
+  useEffect(() => { void loadIdeas().then(() => setReady(true)); }, []);
   useEffect(() => () => engine.current?.destroy(), []);
   useEffect(() => {
     setLines([]);
@@ -242,6 +245,9 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
   else if (move && !['best', 'book', 'forced', 'brilliant', 'great'].includes(move.cls)) {
     const b = evals[at - 1]?.[0]?.pv[0];
     if (b && b !== game.ucis[at - 1]) shapes.push([b.slice(0, 2), b.slice(2, 4), 'green']);
+    // The answer that punishes the move, next to the move that was better.
+    const r = evals[at]?.[0]?.pv[0];
+    if (r && ['mistake', 'blunder', 'inaccuracy'].includes(move.cls)) shapes.push([r.slice(0, 2), r.slice(2, 4), 'red']);
   }
   const key = useMemo(() => rated.moves.flatMap((m, i) => (['brilliant', 'great', 'inaccuracy', 'mistake', 'blunder'].includes(m.cls) ? [i + 1] : [])), [rated]);
   const nextKey = key.find((i) => i > at);
@@ -274,7 +280,7 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
           <header><h1 className="game-title">{info.white.name} against {info.black.name}</h1></header>
           <div className="verdict" aria-live="polite">
             {tried.length ? <><h2>Your own line</h2><p>{numbered(tried, game.offset + at)}</p></>
-              : move ? <><h2><span className={`mark c-${move.cls}`} aria-hidden="true">{GLYPH[move.cls]}</span>{numbered([game.sans[at - 1]], ply - 1)} <span className="muted">{LABEL[move.cls]}</span></h2><p>{comment(game, rated, evals, at - 1)}</p></>
+              : move ? <><h2><span className={`mark c-${move.cls}`} aria-hidden="true">{GLYPH[move.cls]}</span>{numbered([game.sans[at - 1]], ply - 1)} <span className="muted">{LABEL[move.cls]}</span></h2><Why c={comment(game, rated, evals, at - 1)} bad={['inaccuracy', 'mistake', 'blunder'].includes(move.cls)} /></>
                 : <><h2>Ready to look through</h2><p>Step through the moves, or go straight to the key moments. Move a piece on the board to try your own idea.</p></>}
             <div className="row">
               {tried.length ? <button className="primary" onClick={() => setTried([])}>Back to the game</button> : <button className="primary" disabled={!nextKey} onClick={() => jump(nextKey!)}>Next key moment</button>}
@@ -291,6 +297,20 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
         </section>
         <Summary rated={rated} info={info} onPick={jump} at={at} />
       </div>
+    </>
+  );
+}
+
+/** What a move does or what is wrong with it, what was better, and the two lines that show it. */
+function Why({ c, bad }: { c: Commentary; bad: boolean }) {
+  return (
+    <>
+      <p>{c.why}</p>
+      {c.better && <p>{c.better}</p>}
+      {(c.played || c.best) && <dl className="why-lines">
+        {c.played && <div className={bad ? 'after' : ''}><dt>After the move</dt><dd>{c.played}</dd></div>}
+        {c.best && <div className="instead"><dt>Better</dt><dd>{c.best}</dd></div>}
+      </dl>}
     </>
   );
 }

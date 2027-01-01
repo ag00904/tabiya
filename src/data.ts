@@ -13,6 +13,8 @@ export interface Library {
   names: Record<string, number>;
   book: Set<string>;
   courses: Course[];
+  /** Written ideas by "position move", for the game review. Filled by loadIdeas. */
+  ideas: Record<string, string>;
 }
 type RawCourse = Omit<Course, 'lines'> & { lines: { id: string; name: string; chapter: string; moves: string; parent?: string; p?: number; f?: number }[] };
 export let lib: Library;
@@ -22,7 +24,7 @@ export async function loadLibrary() {
     get<OpeningsData>('openings'), get<{ names: Record<string, number>; book: string[] }>('book'), get<RawCourse[]>('courses'),
   ]);
   const courses = raw.map((c): Course => ({ ...c, lines: c.lines.map((l) => ({ id: l.id, name: l.name, chapter: l.chapter, moves: l.moves.split(' '), notes: {}, puzzleFrom: l.p ?? null, parent: l.parent, branch: l.f })) }));
-  lib = { openings, names: b.names, book: new Set(b.book), courses };
+  lib = { openings, names: b.names, book: new Set(b.book), courses, ideas: {} };
 }
 
 export const familyOf = (name: string) => name.split(':')[0].split(',')[0].trim();
@@ -69,6 +71,9 @@ export function catalogueCourse(fam: Family, side: Side): Course {
   cache.set(id, c);
   return c;
 }
+
+/** The review works without these, so a failed download is not fatal. */
+export const loadIdeas = () => get<Record<string, string>>('ideas').then((x) => { lib.ideas = x; }).catch(() => {});
 
 const loading = new Map<string, Promise<void>>();
 /** Fetches the explanations for a course the first time it is trained. Lines work without them, so a failed download is not fatal. */

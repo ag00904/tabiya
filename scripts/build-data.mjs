@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { Chess } from 'chess.js';
 import { hash, posKey, slug } from '../src/chesslib.mjs';
-import { readCourses } from './lib/courses-text.mjs';
+import { readCourses, readNotes } from './lib/courses-text.mjs';
 
 fs.mkdirSync('public/data', { recursive: true });
 fs.mkdirSync('public/engine', { recursive: true });
@@ -53,6 +53,13 @@ for (const f of families) {
 }
 fs.writeFileSync('public/data/openings.json', JSON.stringify({ lines, families }));
 fs.writeFileSync('public/data/book.json', JSON.stringify({ names, book: [...book] }));
+
+// Written ideas by position, so that the game review can explain known theory too.
+fs.writeFileSync('public/data/ideas.json', JSON.stringify(Object.fromEntries(readNotes().map(({ moves, note }) => {
+  const c = new Chess();
+  moves.slice(0, -1).forEach((m) => c.move(m));
+  return [`${posKey(c.fen())} ${moves.at(-1)}`, note];
+}))));
 
 // ---- courses: written text plus the generated repertoire around it
 fs.rmSync('public/data/notes', { recursive: true, force: true });

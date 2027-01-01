@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Chess } from 'chess.js';
 import { hash, parseLine, parsePgn, posKey } from '../src/chesslib.mjs';
-import { idea } from '../scripts/lib/ideas.mjs';
+import { idea, whyBetter } from '../src/ideas.mjs';
+import { commentary } from '../src/commentary.mjs';
+import { whyBad } from '../src/tactics.mjs';
 import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
 import { century, opera } from './games.mjs';
 import { LENGTH, render, soundBetween, soundOf } from '../src/sounds.mjs';
@@ -107,7 +109,7 @@ test('ideas explain captures, threats and mistakes', () => {
   const at = (...m) => { const c = new Chess(); m.forEach((x) => c.move(x)); return c.fen(); };
   assert.match(idea(at('e4', 'e5'), 'Nf3', { you: 'w' }), /Develops the knight and attacks the pawn on e5/);
   assert.match(idea(at('e4', 'd5', 'exd5'), 'Qxd5', { you: 'w', prev: { captured: 'p', to: 'd5' } }), /(Recaptures|Takes back) on d5/);
-  assert.match(idea(at('e4', 'e5', 'Nf3'), 'f6', { you: 'w', loss: 160, after: { cp: 160, pv: ['f3e5'] }, punish: ['f3e5'] }), /mistake, worth about 1\.6 pawns: Nxe5 is strong/);
+  assert.match(idea(at('e4', 'e5', 'Nf3'), 'f6', { you: 'w', loss: 160, after: { cp: 160, pv: ['f3e5'] }, punish: ['f3e5'] }), /mistake, worth about 1\.6 pawns.*Nxe5/);
   assert.equal(idea(at('f3', 'e5', 'g4'), 'Qh4#', {}), 'Checkmate. The king has no square left and nothing can block or capture.');
 });
 
@@ -169,4 +171,26 @@ test('sounds are audible, never clip and end in silence', () => {
     assert.ok(peak > 0.03 && peak < 0.95, `${kind} peaks at ${peak}`);
     assert.ok(Math.abs(s.at(-1)) < 1e-6);
   }
+});
+
+test('a bad move is explained by what it loses and how', () => {
+  const at = (...m) => { const c = new Chess(); m.forEach((x) => c.move(x)); return c.fen(); };
+  assert.match(whyBad(at('e4', 'e5', 'Nf3', 'Nc6'), 'Nxe5', { reply: ['c6e5', 'd2d4', 'e5g6', 'b1c3', 'd7d6'], best: ['f1b5', 'a7a6'] }).text, /^White gives up the knight for only a pawn, because \.\.\.Nxe5 takes back\.$/);
+  assert.match(whyBad('r3k3/p7/8/3N4/8/8/8/4K3 b - - 0 1', 'a6', { reply: ['d5c7', 'e8d7', 'c7a8'], best: ['e8d7', 'd5c3'] }).text, /^Nc7\+ forks the (rook on a8 and the king on e8|king on e8 and the rook on a8), and the rook on a8 falls\./);
+  // A defender walks away.
+  assert.match(whyBad('4k3/8/2n5/4p3/8/5N2/8/4K2B b - - 0 1', 'Nb4', { reply: ['f3e5'], best: ['e8d7'] }).text, /The knight on c6 was protecting the pawn on e5\. Now that it has moved away, Nxe5 wins the pawn\./);
+  assert.match(whyBad('6k1/5ppp/8/8/8/8/r4PPP/1R4K1 b - - 0 1', 'Ra7', { reply: ['b1b8'], best: ['g7g6'], mate: 1 }).text, /Rb8#, which is checkmate on the back rank/);
+  assert.match(whyBetter(at('e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3'), ['d1f3'], { prev: { to: 'f3', captured: 'n' } }), /^It takes back on f3\.$/);
+});
+
+test('the review says what went wrong, what was better and shows both lines', () => {
+  const c = new Chess(), fens = [c.fen()], sans = ['e4', 'e5', 'Nf3', 'Nc6', 'Nxe5', 'Nxe5'], ucis = [];
+  for (const m of sans) { const x = c.move(m); ucis.push(x.from + x.to); fens.push(c.fen()); }
+  const l = (cp, pv) => [{ cp, mate: null, pv: pv.split(' ') }];
+  const evals = [l(30, 'e2e4 e7e5'), l(30, 'e7e5 g1f3'), l(30, 'g1f3 b8c6'), l(30, 'b8c6 f1b5'), l(30, 'f1b5 a7a6'), l(-350, 'c6e5 d2d4'), l(-350, 'd2d4 e5g6')];
+  const g = { fens, sans, ucis, offset: 0 }, r = rateGame({ ...g, evals }), x = commentary(g, r, evals, 4);
+  assert.equal(r.moves[4].cls, 'blunder');
+  assert.equal(x.why, 'White gives up the knight for only a pawn, because ...Nxe5 takes back. White was level before this move and is losing after it.');
+  assert.match(x.better, /^Bb5 was better\./);
+  assert.equal(x.played, '3... Nxe5 4. d4'); assert.equal(x.best, '3. Bb5 a6');
 });

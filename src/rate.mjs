@@ -10,10 +10,12 @@ export const winPct = (cp) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamp(c
 
 /** Most material the side to move can win by starting captures on a square. */
 export function winnable(chess, square) {
-  const takes = chess.moves({ verbose: true }).filter((m) => m.to === square && m.captured).sort((a, b) => (VALUE[a.piece] || 99) - (VALUE[b.piece] || 99));
-  if (!takes.length) return 0;
-  const m = takes[0];
-  chess.move(m);
+  let m = null;
+  // Cheapest piece first. Trying the capture is the quickest way to find out whether it is legal.
+  for (const from of chess.attackers(square, chess.turn()).sort((a, b) => (VALUE[chess.get(a).type] || 99) - (VALUE[chess.get(b).type] || 99))) {
+    try { m = chess.move({ from, to: square, promotion: 'q' }); break; } catch { /* pinned, or a king that would step into check */ }
+  }
+  if (!m) return 0;
   const net = VALUE[m.captured] - winnable(chess, square);
   chess.undo();
   return Math.max(0, net);

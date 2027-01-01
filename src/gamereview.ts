@@ -1,10 +1,9 @@
 import { Chess } from 'chess.js';
 import { hash, posKey } from './chesslib.mjs';
-import { lib, numbered, openingAt } from './data';
+import { lib, openingAt } from './data';
 import type { Engine, Eval } from './engine';
-import { explain } from './explain';
-import { rateGame, sacrifice, type MoveClass, type Rated } from './rate.mjs';
-import { uciToSan } from './review';
+import { commentary, type Commentary } from './commentary.mjs';
+import { rateGame, type MoveClass, type Rated } from './rate.mjs';
 import type { Side } from './types';
 
 export interface Player { name: string; elo?: number }
@@ -100,36 +99,7 @@ export const LABEL: Record<MoveClass, string> = {
 };
 export const GLYPH: Record<MoveClass, string> = { brilliant: '!!', great: '!', best: '★', excellent: '✓', good: '·', book: '≡', forced: '→', inaccuracy: '?!', mistake: '?', blunder: '??' };
 export const CLASSES = Object.keys(LABEL) as MoveClass[];
-const PIECE: Record<string, string> = { n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
-
-/** What to tell the player about a move, in one or two sentences. */
-export function comment(g: ParsedGame, r: Rated, evals: SavedLine[][], i: number): string {
-  const { cls, white } = r.moves[i], san = g.sans[i], sign = white ? 1 : -1, ply = g.offset + i;
-  const before = evals[i]?.[0], after = evals[i + 1]?.[0];
-  const best = before ? uciToSan(g.fens[i], before.pv, 5) : [], reply = after ? uciToSan(g.fens[i + 1], after.pv, 4) : [];
-  const mateBefore = before?.mate && before.mate * sign > 0 ? Math.abs(before.mate) : 0;
-  const mateAgainst = after?.mate && after.mate * sign < 0 ? Math.abs(after.mate) : 0;
-  const idea = explain(g.fens[i], san, g.sans[i - 1]);
-  if (san.endsWith('#')) return 'Checkmate.';
-  if (cls === 'book') return `${idea} This is known theory${g.opening[i + 1] ? `: ${g.opening[i + 1]!.name}` : ''}.`;
-  if (cls === 'forced') return 'The only legal move.';
-  if (cls === 'brilliant') {
-    const s = sacrifice(g.fens[i], san)!;
-    return `Offers the ${PIECE[s.piece]} on ${s.square}, and it works. ${reply.length > 1 ? `The engine expects ${numbered(reply, ply + 1)}.` : ''}`;
-  }
-  if (cls === 'great') { const other = evals[i][1] && uciToSan(g.fens[i], evals[i][1].pv, 1)[0]; return `The one strong move here. ${idea}${other ? ` The next best, ${other}, is much weaker.` : ''}`; }
-  if (cls === 'best' || cls === 'excellent' || cls === 'good') return cls === 'best' || !best.length || best[0] === san ? idea : `${idea} ${best[0]} was slightly better.`;
-  const out: string[] = [];
-  if (g.drawn && i === g.sans.length - 1) out.push('This lets the game end in a draw.');
-  else if (mateBefore && !(after?.mate && after.mate * sign > 0)) out.push(`This misses a forced mate in ${mateBefore}.`);
-  else if (mateAgainst) out.push(`This allows a forced mate in ${mateAgainst}, starting with ${numbered(reply.slice(0, 1), ply + 1)}.`);
-  else if (reply.length) {
-    const c = new Chess(g.fens[i + 1]), m = c.move(reply[0]);
-    out.push(`This allows ${numbered(reply.slice(0, 1), ply + 1)}${m.captured && m.captured !== 'p' ? `, which takes the ${PIECE[m.captured]} on ${m.to}` : ''}.`);
-  }
-  if (best.length && best[0] !== san) out.push(`Better was ${numbered(best, ply)}`);
-  return out.join(' ').replace(/([^.])$/, '$1.');
-}
+export const comment = (g: ParsedGame, r: Rated, evals: SavedLine[][], i: number): Commentary => commentary(g, r, evals, i, lib.ideas);
 
 // ---- saved reviews, kept in this browser only
 const KEY = 'tabiya-games', KEEP = 40;

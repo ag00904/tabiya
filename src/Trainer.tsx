@@ -94,7 +94,7 @@ export function LineTrainer({ course, line: initial, mode, puzzle, skip = 0, onD
     if (other) { setMsg({ kind: 'info', text: `${san} is also in this course (${other.name}). This line continues with a different move.` }); return; }
     sound('wrong');
     const at = ply;
-    void whyNot(fens.f[ply], san, want, ply).then((why) => { if (why && plyNow.current === at) setWhy(why); });
+    void whyNot(fens.f[ply], san, want).then((why) => { if (why && plyNow.current === at) setWhy(why); });
     setWhy(null);
     if (phase === 'learn') { setMsg({ kind: 'wrong', text: `${san} is not the move here. The arrow shows ${want}.` }); return 'wrong'; }
     setMisses(misses + 1); setTries(tries + 1);
