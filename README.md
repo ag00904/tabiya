@@ -9,7 +9,7 @@ username, get the opening moves that cost you points, and follow a course built 
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.
 - **23 courses, 1,193 lines.** Each line stops where the opening is over, usually between move 7 and 12, and ends with a plan. You learn the lines that come up most first. They cover the replies people really play, and every move of both sides comes with the idea behind it.
 - **All openings.** 3,865 named lines in 141 openings, played on until the opening is over, with explanations, from either side.
-- **Training.** Learn, practise from memory, drill, time trial and puzzles. Lines come back on a spaced repetition schedule (FSRS).
+- **Training.** Learn, practise from memory, best moves, drill, time trial and puzzles. Best moves does not say which line you are in: any good move one of the lines plays is right, and every answer is explained. Lines come back on a spaced repetition schedule (FSRS).
 - **Analysis board** with Stockfish, named moves, playing on against the engine and saving lines to your own repertoire.
 - **PGN import**, including lichess studies with variations and comments.
 - **Google sign-in** (optional) to keep progress on every device.

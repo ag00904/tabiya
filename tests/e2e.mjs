@@ -144,6 +144,40 @@ await step('drill, time trial and puzzles start', async () => {
   await goto(main, '/train/london?mode=trial'); await main.getByRole('button', { name: 'Start the clock' }).click(); await main.getByText('solved').waitFor(); await snap(main, '10-trial');
   await goto(main, '/puzzles'); await main.getByRole('button', { name: 'Start' }).first().click(); await main.getByText('Find the best continuation').waitFor(); await snap(main, '11-puzzle');
 });
+await step('best moves: any line counts, a weak move is explained, and the line is named at the end', async () => {
+  const c = courses.find((x) => x.id === 'italian'), p = await open();
+  await goto(p, '/course/italian'); await p.getByRole('link', { name: 'Find the best moves' }).click(); await p.getByText('You are not told which line').waitFor();
+  const played = () => p.locator('.moves button').allInnerTexts();
+  const turn = (n) => p.waitForFunction((k) => document.querySelectorAll('.moves button').length === k && document.querySelector('.ask'), n, { timeout: 6000 });
+  await p.getByText('White to move').waitFor(); await type(p, 'd4'); await p.getByText('d4 is one of the best moves too').waitFor({ timeout: 25000 }); // sound, but not this opening
+  await p.waitForTimeout(950); await type(p, 'e4'); await turn(2); await p.getByText('your move, one of the best').waitFor();
+  await type(p, 'Ba6'); await p.getByText(/Ba6 is not one of the best moves\. .*takes?.* Try once more/).waitFor({ timeout: 25000 }); await snap(p, '20-best-wrong');
+  assert.doesNotMatch(await p.locator('.wrong').innerText(), /Nf3/); // the answer is not given away
+  await p.waitForTimeout(950); await p.getByRole('button', { name: 'Hint' }).click(); await p.getByRole('button', { name: 'Show moves' }).click(); await p.locator('.coach .note b', { hasText: /^2\. / }).first().waitFor();
+  let others = 0;
+  for (let n = 2; ; n += 2) {
+    const so = await played(), next = c.lines.filter((l) => so.every((m, i) => l.moves[i] === m) && l.moves.length > n).map((l) => l.moves[n]);
+    const names = c.lines.map((l) => l.name), shown = await p.locator('.coach h1').innerText(); assert.ok(!names.includes(shown), shown);
+    await type(p, next.at(-1)); // not the main move, where there is a choice
+    if (new Set(next).size > 1) others++;
+    await p.waitForFunction((k) => document.querySelector('.finish') || (document.querySelectorAll('.moves button').length === k && document.querySelector('.ask')), n + 2, { timeout: 6000 });
+    if (n === 6) await snap(p, '21-best-right');
+    if (await p.locator('.finish').count()) break;
+  }
+  await p.getByText(/right first time/).waitFor(); await p.getByText('To look at again').waitFor(); await p.getByText('Where this leaves you').waitFor(); await snap(p, '22-best-done');
+  const all = await played(); assert.ok(c.lines.some((l) => l.moves.join() === all.join())); console.log('     line:', all.join(' '), '| choices:', others);
+  await p.getByRole('button', { name: 'Play again' }).click(); await p.getByText('You are not told which line').waitFor();
+  // Good named lines count next to the course's own, but not the ones known to be a mistake.
+  await p.evaluate(() => { Math.random = () => 0; }); await p.getByRole('link', { name: 'Practice', exact: true }).click(); await p.getByRole('link', { name: 'Best moves' }).click();
+  for (const [n, m] of [[0, 'e4'], [2, 'Nf3'], [4, 'Bc4']]) { await turn(n); await type(p, m); }
+  await turn(6); assert.equal((await played())[5], 'Bc5'); await p.getByText(/The lines play \d good moves here/).waitFor({ timeout: 25000 });
+  await type(p, 'd4'); await p.getByText('d4 is not one of the best moves. It is a mistake').waitFor({ timeout: 25000 }); await p.waitForTimeout(950);
+  await type(p, 'O-O'); await turn(8); await p.getByText(/\d other good moves here/).click(); await snap(p, '23-best-choices');
+  // Named openings include mistakes, which do not count as good moves.
+  await goto(p, '/train/cat%3Aitalian-game%3Ablack?mode=best'); await p.getByText('Black to move').waitFor();
+  await type(p, 'f6'); await p.getByText(/f6 is not one of the best moves/).waitFor({ timeout: 25000 });
+  await p.context().close();
+});
 await step('analysis: engine, book moves, saving and playing on', async () => {
   await goto(main, '/analysis?moves=e4,e5,Nf3,Nc6,Bc4,Nf6,Ng5&side=black');
   await main.getByText(/Depth 1[4-9]|Depth 2/).waitFor({ timeout: 25000 }); assert.match(await main.locator('.engine-lines li').first().innerText(), /4\.\.\. d5/); await snap(main, '12-analysis');
@@ -225,7 +259,7 @@ await step('phone layout has no sideways scroll', async () => {
   await p.goto(base); await p.evaluate((d) => { localStorage.tabiya = d; }, await main.evaluate(() => localStorage.tabiya));
   const saved = await main.evaluate(() => localStorage['tabiya-games']), reviewed = JSON.parse(saved)[0].info.id;
   await p.evaluate((d) => { localStorage['tabiya-games'] = d; }, saved);
-  for (const [i, h] of ['/', '/plan', '/review', '/game', `/game?id=${reviewed}`, '/courses', '/openings', '/opening/sicilian-defense', '/train/italian', '/analysis', '/settings', '/create', '/puzzles'].entries()) {
+  for (const [i, h] of ['/', '/plan', '/review', '/game', `/game?id=${reviewed}`, '/courses', '/openings', '/opening/sicilian-defense', '/train/italian', '/train/italian?mode=best', '/analysis', '/settings', '/create', '/puzzles'].entries()) {
     await goto(p, h); await p.reload(); await p.waitForSelector('h1'); await snap(p, `m${String(i).padStart(2, '0')}`);
     const w = await p.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= 391, `${h} is ${w}px wide`);
   }

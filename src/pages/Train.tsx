@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { Board } from '../Board';
 import { catalogueCourse, findCourse, learnOrder, lib, loadNotes, sideOfPly } from '../data';
 import { dueLines, field, getData, personalCourses, recordTrial, useData } from '../store';
+import { BestMoves } from '../BestMoves';
 import { LineTrainer, sideFor, type Mode } from '../Trainer';
 import { sound } from '../sound';
 import { soundOf } from '../sounds.mjs';
@@ -19,9 +20,9 @@ export function resolveLine(id: string): { course: Course; line: Line } | null {
   return course && line ? { course, line } : null;
 }
 
-/** #/train/<course>?mode=learn|practice|drill|trial&line=<id>&set=plan */
+/** #/train/<course>?mode=learn|practice|best|drill|trial&line=<id>&set=plan */
 export function Train({ courseId, query }: { courseId: string; query: URLSearchParams }) {
-  const mode = (query.get('mode') ?? 'learn') as Mode | 'trial';
+  const mode = (query.get('mode') ?? 'learn') as Mode | 'trial' | 'best';
   const only = query.get('line');
   const course = findCourse(courseId, personalCourses());
   const queue = useMemo(() => {
@@ -39,19 +40,26 @@ export function Train({ courseId, query }: { courseId: string; query: URLSearchP
   const back = course.source === 'leaks' ? '#/plan' : `#/course/${encodeURIComponent(course.id)}`;
   const tabs = <ModeTabs course={course} mode={mode} />;
   if (mode === 'trial') return <>{tabs}<TimeTrial course={course} back={back} /></>;
+  if (mode === 'best') return <>{tabs}<Best course={course} back={back} /></>;
   return <>{tabs}<Queue key={mode} items={queue.map((line) => ({ course, line }))} mode={mode} back={back} title={course.name} /></>;
 }
 
-const MODES: [string, string][] = [['learn', 'Learn'], ['practice', 'Practice'], ['drill', 'Drill'], ['trial', 'Time trial']];
+const MODES: [string, string][] = [['learn', 'Learn'], ['practice', 'Practice'], ['best', 'Best moves'], ['drill', 'Drill'], ['trial', 'Time trial']];
 function ModeTabs({ course, mode }: { course: Course; mode: string }) {
   const data = useData();
   const n = course.lines.filter((l) => data.cards[l.id]).length;
   return (
     <nav className="tabs" aria-label="Training mode">
-      {MODES.map(([m, l]) => <a key={m} href={`#/train/${encodeURIComponent(course.id)}?mode=${m}`} aria-current={m === mode ? 'page' : undefined}>{l}</a>)}
+      {MODES.filter(([m]) => m !== 'best' || course.source !== 'leaks').map(([m, l]) => <a key={m} href={`#/train/${encodeURIComponent(course.id)}?mode=${m}`} aria-current={m === mode ? 'page' : undefined}>{l}</a>)}
       <span className="muted">{n} of {course.lines.length} lines learned</span>
     </nav>
   );
+}
+
+function Best({ course, back }: { course: Course; back: string }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { void loadNotes(course).then(() => setReady(true)); }, [course]);
+  return <><nav className="crumbs"><a href={back}>← {course.name}</a></nav>{ready ? <BestMoves course={course} /> : <p className="muted loading">Loading the lesson</p>}</>;
 }
 
 /** How far a line repeats moves the student has already learned in this course. */

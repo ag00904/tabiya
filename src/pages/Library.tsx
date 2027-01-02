@@ -86,6 +86,7 @@ function Modes({ course, data }: { course: Course; data: Data }) {
       <div className="row">
         <a className="button primary" href={`${base}?mode=learn`}>{n ? 'Continue learning' : 'Start learning'}</a>
         <a className="button" href={`${base}?mode=practice`}>Practise from memory</a>
+        <a className="button" href={`${base}?mode=best`}>Find the best moves</a>
         <a className="button" href={`${base}?mode=drill`}>Drill</a>
         <a className="button" href={`${base}?mode=trial`}>Time trial</a>
       </div>

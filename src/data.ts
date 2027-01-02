@@ -94,6 +94,17 @@ export function catalogueCourse(fam: Family, side: Side): Course {
   return c;
 }
 
+/** Named lines that start with the opening of a written course. They widen what counts as a good move there. */
+export function namedLines(course: Course): { lines: Line[]; notes: Promise<unknown> } {
+  if (course.source !== 'course') return { lines: [], notes: Promise.resolve() };
+  const first = course.first.split(' ').filter((t) => !/^\d/.test(t)), out: Line[] = [], notes: Promise<void>[] = [];
+  for (const fam of lib.openings.families) {
+    const c = catalogueCourse(fam, course.side), lines = c.lines.filter((l) => first.every((m, i) => l.moves[i] === m));
+    if (lines.length) { notes.push(loadNotes(c)); out.push(...lines); }
+  }
+  return { lines: out, notes: Promise.all(notes) };
+}
+
 /** The review works without these, so a failed download is not fatal. */
 export const loadIdeas = () => get<Record<string, string>>('ideas').then((x) => { lib.ideas = x; }).catch(() => {});
 

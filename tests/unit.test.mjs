@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Chess } from 'chess.js';
-import { hash, parseLine, parsePgn, posKey } from '../src/chesslib.mjs';
+import { epd, hash, parseLine, parsePgn, posKey } from '../src/chesslib.mjs';
 import { idea, whyBetter } from '../src/ideas.mjs';
 import { commentary } from '../src/commentary.mjs';
 import { whyBad } from '../src/tactics.mjs';
 import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
 import { century, opera } from './games.mjs';
 import { LENGTH, render, soundBetween, soundOf } from '../src/sounds.mjs';
+import { buildTree, knownMoves, movesAt, pickReply, useOf } from '../src/tree.mjs';
 import { canonical, emptyState, mergeStates } from '../src/merge.mjs';
 
 test('parseLine reads notes and puzzle marks', () => {
@@ -196,4 +197,23 @@ test('the review says what went wrong, what was better and shows both lines', ()
   assert.equal(x.why, 'White gives up the knight for only a pawn, because ...Nxe5 takes back. White was level before this move and is losing after it.');
   assert.match(x.better, /^Bb5 was better\./);
   assert.equal(x.played, '3... Nxe5 4. d4'); assert.equal(x.best, '3. Bb5 a6');
+});
+
+test('all lines of a course form one tree, whatever the move order', () => {
+  const line = (id, moves, weight) => ({ id, moves: moves.split(' '), weight, notes: {} });
+  const a = line('a', 'd4 d5 c4 e6 Nc3', 0.5), b = line('b', 'c4 e6 d4 d5 Nf3', 0.1), c = line('c', 'd4 Nf6', 0.2);
+  const t = buildTree([a, b, c]), at = (...m) => { const x = new Chess(); m.forEach((y) => x.move(y)); return x.fen(); };
+  assert.deepEqual(movesAt(t, at()).map((m) => m.san), ['d4', 'c4']);
+  const both = movesAt(t, at('d4', 'd5', 'c4', 'e6'));
+  assert.deepEqual(both.map((m) => m.san), ['Nc3', 'Nf3']);
+  assert.equal(useOf(both[1], ['d4', 'd5', 'c4', 'e6']).line, b); // only known by another move order
+  assert.equal(useOf(movesAt(t, at('d4'))[1], ['d4']).line, c);
+  assert.equal(t.get(epd(at('d4', 'Nf6'))).ends[0], c);
+  const replies = movesAt(t, at('d4'));
+  assert.equal(pickReply(replies, () => 0, () => 0).san, 'd5');
+  assert.equal(pickReply(replies, (m) => (m === 'd5' ? 5 : 0), () => 0.5).san, 'Nf6'); // what was met already comes up less
+  // Further lines only add moves after the same start, and a move back into the course is known too.
+  const k = knownMoves(t, [line('x', 'd4 d5 Nf3 Nf6'), line('y', 'e4 d5 Bb5')], ['d4', 'd5'], at('d4', 'd5'));
+  assert.deepEqual([k.own, k.more, k.back].map((l) => l.map((m) => m.san)), [['c4'], ['Nf3'], []]);
+  assert.deepEqual(knownMoves(t, [], ['c4', 'd5'], at('c4', 'd5')).back.map((m) => m.san), ['d4']);
 });
