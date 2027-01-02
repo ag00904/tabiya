@@ -4,7 +4,8 @@ import { Board, type Shape } from '../Board';
 import { getGames, getProfile } from '../chesscom';
 import { loadIdeas, numbered } from '../data';
 import { Engine, formatEval, loadFullEngine, winPct, type Eval } from '../engine';
-import { analyseGame, CLASSES, comment, forgetReview, GLYPH, infoOf, LABEL, lichessGame, lichessGames, lichessId, parseGameText, rate, savedReviews, saveReview, splitPgn, type GameInfo, type ParsedGame, type SavedLine, type SavedReview } from '../gamereview';
+import { analyseGame, CLASSES, comment, forgetReview, GLYPH, infoOf, LABEL, parseGameText, rate, savedReviews, saveReview, splitPgn, type GameInfo, type ParsedGame, type SavedLine, type SavedReview } from '../gamereview';
+import { connectLichess, disconnectLichess, lichessGame, lichessGames, lichessId, lichessLogin, lichessName } from '../lichess';
 import { uciToSan } from '../review';
 import { field, setField, useData } from '../store';
 import type { Commentary } from '../commentary.mjs';
@@ -97,11 +98,12 @@ export function GameReview({ query }: { query: URLSearchParams }) {
 function Picker({ prefs, setPrefs, start, err, setErr, open }: { prefs: Prefs; setPrefs: (p: Partial<Prefs>) => void; start: (pgn: string, side: Side) => void; err: string; setErr: (e: string) => void; open: (r: SavedReview) => void }) {
   const linked = field('chesscom', useData());
   const { source } = prefs;
-  const [names, setNames] = useState({ chesscom: linked?.username ?? '', lichess: prefs.lichess });
+  const [names, setNames] = useState({ chesscom: linked?.username ?? '', lichess: prefs.lichess || (lichessLogin()?.user ?? '') });
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [found, setFound] = useState<{ user: string; games: GameInfo[]; asked: number } | null>(null);
   const [saved, setSaved] = useState(savedReviews);
+  const [login, setLogin] = useState(lichessLogin);
   const site = source === 'lichess' ? 'lichess' : 'chesscom';
   const sideOf = (g: GameInfo, user: string): Side => (user && g.black.name.toLowerCase() === user.toLowerCase() ? 'black' : 'white');
 
@@ -115,13 +117,13 @@ function Picker({ prefs, setPrefs, start, err, setErr, open }: { prefs: Prefs; s
         pgns = (await getGames(user, count, ['bullet', 'blitz', 'rapid', 'daily'])).map((g) => g.pgn!);
         if (!linked) setField('chesscom', { username: p.username, avatar: p.avatar });
       } else {
-        user = names.lichess.trim().replace(/^@/, '').replace(/^https?:\/\/lichess\.org\/@\//i, '').replace(/\/.*$/, '');
+        user = lichessName(names.lichess);
         pgns = await lichessGames(user, count);
         setPrefs({ lichess: user });
       }
       if (!pgns.length) throw new Error(`${user} has no finished standard games.`);
-      setFound({ user, games: pgns.map(infoOf), asked: count });
-    } catch (e) { setFound(null); setErr((e as Error).message); } finally { setBusy(false); }
+      setFound({ user, games: pgns.map(infoOf), asked: site === 'lichess' && !lichessLogin() ? Infinity : count });
+    } catch (e) { setFound(null); setLogin(lichessLogin()); setErr((e as Error).message); } finally { setBusy(false); }
   }
   async function read(t: string) {
     setErr(''); setFound(null);
@@ -153,6 +155,9 @@ function Picker({ prefs, setPrefs, start, err, setErr, open }: { prefs: Prefs; s
             <label htmlFor="player">{source === 'lichess' ? 'lichess' : 'chess.com'} username</label>
             <div className="row"><input id="player" value={names[site]} onChange={(e) => setNames({ ...names, [site]: e.target.value })} required autoCapitalize="none" autoComplete="off" spellCheck={false} />
               <button className="primary" disabled={busy}>{busy ? 'Loading' : 'Show games'}</button></div>
+            {source === 'lichess' && (login
+              ? <p className="muted">Connected to lichess as {login.user}. <button type="button" className="small" onClick={() => { disconnectLichess(); setLogin(null); setFound(null); }}>Disconnect</button></p>
+              : <div className="row"><button type="button" onClick={() => connectLichess().catch((e) => setErr((e as Error).message))}>Connect lichess</button><small className="grow">Without connecting, lichess only shares a player's latest game. Connecting gives this site no rights over your account.</small></div>)}
           </form>
         )}
         {err && <p className="error" role="alert">{err}</p>}
