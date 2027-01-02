@@ -63,35 +63,51 @@ export function parseGameText(pgn: string): ParsedGame {
 }
 
 export const rate = (g: ParsedGame, evals: SavedLine[][]): Rated => rateGame({
-  ...g, evals, book: g.offset ? [] : g.fens.map((f) => lib.book.has(posKey(f))), ratings: { white: g.info.white.elo, black: g.info.black.elo },
+  ...g, evals, book: g.fens.map((f) => lib.book.has(posKey(f))), ratings: { white: g.info.white.elo, black: g.info.black.elo },
 });
 
 const compact = (lines: Eval[]): SavedLine[] => lines.filter(Boolean).map(({ cp, mate, pv }) => ({ cp, mate, pv: pv.slice(0, 10) }));
 
-/** Evaluates every position, then looks deeper at the moments the verdict depends on. */
-export async function analyseGame(g: ParsedGame, engine: Engine, depth: number, onProgress: (done: number, total: number, checking: boolean) => void): Promise<SavedLine[][]> {
-  const evals: SavedLine[][] = [], nodes = Math.round(7e5 * 2 ** ((depth - 16) / 2));
-  let done = 0;
-  await Promise.all(g.fens.map(async (f, i) => {
-    evals[i] = compact(await engine.evaluate(f, depth, 2, undefined, nodes));
-    onProgress(++done, g.fens.length, false);
-  }));
+/** What the engine has already said about a position, by FEN. */
+export type Known = Map<string, { lines: SavedLine[]; deep: boolean }>;
+
+/** Evaluates the positions from one half-move on, then looks deeper at the moments the verdict depends on. */
+export async function analyseGame(g: ParsedGame, engine: Engine, depth: number, onProgress: (done: number, total: number, checking: boolean) => void = () => {}, known: Known = new Map(), from = 0, live = () => true): Promise<SavedLine[][]> {
+  const nodes = Math.round(7e5 * 2 ** ((depth - 16) / 2)), all = () => g.fens.map((f) => known.get(f)?.lines ?? []);
+  const look = async (todo: number[], deep: boolean) => {
+    let done = 0;
+    await Promise.all(todo.map(async (i) => {
+      const lines = compact(await engine.evaluate(g.fens[i], deep ? depth + 4 : depth, 2, undefined, deep ? 2 * nodes : nodes));
+      if (!live()) throw new Error('Stopped');
+      known.set(g.fens[i], { lines, deep });
+      onProgress(++done, todo.length, deep);
+    }));
+  };
+  const indexes = g.fens.map((_, i) => i).slice(from), part = { ...g, fens: g.fens.slice(from), sans: g.sans.slice(from), ucis: g.ucis.slice(from), offset: g.offset + from };
+  await look(indexes.filter((i) => !known.has(g.fens[i])), false);
   // Both sides of a move need the same depth, or the difference in depth looks like a mistake. A second look can put
   // the blame on a neighbouring move, so this repeats until every verdict rests on two deep evaluations.
-  const deep = new Set<number>();
   for (let round = 0; round < 6; round++) {
-    const again = new Set<number>();
-    const r = rate(g, evals);
-    r.moves.forEach((m, i) => { if (Math.abs(r.chances[i + 1] - r.chances[i]) >= 4 || m.cls === 'brilliant' || m.cls === 'great') for (const k of [i, i + 1]) if (!deep.has(k)) again.add(k); });
+    const again = new Set<number>(), r = rate(part, all().slice(from));
+    r.moves.forEach((m, i) => { if (Math.abs(r.chances[i + 1] - r.chances[i]) >= 4 || m.cls === 'brilliant' || m.cls === 'great') for (const k of [from + i, from + i + 1]) if (!known.get(g.fens[k])!.deep) again.add(k); });
     if (!again.size) break;
-    done = 0;
-    await Promise.all([...again].map(async (i) => {
-      deep.add(i);
-      evals[i] = compact(await engine.evaluate(g.fens[i], depth + 4, 2, undefined, 2 * nodes));
-      onProgress(++done, again.size, true);
-    }));
+    await look([...again], true);
   }
-  return evals;
+  return all();
+}
+
+/** The game up to a position, continued with other moves. */
+export function branchOf(g: ParsedGame, at: number, moves: string[]): ParsedGame {
+  const chess = new Chess(g.fens[0]);
+  for (const m of [...g.sans.slice(0, at), ...moves]) chess.move(m);
+  const added = chess.history({ verbose: true }).slice(at), fens = [...g.fens.slice(0, at + 1), ...added.map((m) => m.after)];
+  let opening = g.opening[at];
+  return {
+    ...g, fens, sans: [...g.sans.slice(0, at), ...added.map((m) => m.san)], ucis: [...g.ucis.slice(0, at), ...added.map((m) => m.from + m.to + (m.promotion ?? ''))],
+    squares: [...g.squares.slice(0, at), ...added.map((m): [string, string] => [m.from, m.to])], clocks: g.clocks.slice(0, at),
+    drawn: !chess.isCheckmate() && (chess.isDraw() || chess.isThreefoldRepetition()),
+    opening: [...g.opening.slice(0, at + 1), ...added.map((m) => (opening = openingAt(m.after) ?? opening))],
+  };
 }
 
 export const LABEL: Record<MoveClass, string> = {

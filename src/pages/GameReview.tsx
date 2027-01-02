@@ -4,7 +4,7 @@ import { Board, type Shape } from '../Board';
 import { getGames, getProfile } from '../chesscom';
 import { loadIdeas, numbered } from '../data';
 import { Engine, formatEval, loadFullEngine, winPct, type Eval } from '../engine';
-import { analyseGame, CLASSES, comment, forgetReview, GLYPH, infoOf, LABEL, parseGameText, rate, savedReviews, saveReview, splitPgn, type GameInfo, type ParsedGame, type SavedLine, type SavedReview } from '../gamereview';
+import { analyseGame, branchOf, CLASSES, comment, forgetReview, GLYPH, infoOf, LABEL, parseGameText, rate, savedReviews, saveReview, splitPgn, type GameInfo, type Known, type ParsedGame, type SavedLine, type SavedReview } from '../gamereview';
 import { connectLichess, disconnectLichess, lichessGame, lichessGames, lichessId, lichessLogin, lichessName } from '../lichess';
 import { uciToSan } from '../review';
 import { field, setField, useData } from '../store';
@@ -193,22 +193,24 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
   const rated = useMemo(() => rate(game, evals), [game, evals]);
   const [at, setAt] = useState(0);
   const [side, setSide] = useState<Side>(review.side);
-  /** Moves the visitor tries from the current position. */
-  const [tried, setTried] = useState<string[]>([]);
+  /** Moves the visitor tries from a position of the game, and how many of them are on the board. */
+  const [own, setOwn] = useState<{ moves: string[]; shown: number }>({ moves: [], shown: 0 });
+  const tried = useMemo(() => own.moves.slice(0, own.shown), [own]);
+  /** The checked version of the visitor's line, with the same ratings as the game. */
+  const [checked, setChecked] = useState<{ line: ParsedGame; evals: SavedLine[][]; rated: Rated } | null>(null);
   const [live, setLive] = useState(false);
   const [lines, setLines] = useState<Eval[]>([]);
   const [err, setErr] = useState('');
   const engine = useRef<Engine | null>(null);
+  const known = useRef<Known>(new Map());
+  useMemo(() => game.fens.forEach((f, i) => known.current.set(f, { lines: evals[i] ?? [], deep: false })), [game, evals]);
   const n = game.sans.length;
-  const jump = (i: number) => { setTried([]); setAt(Math.max(0, Math.min(n, i))); };
+  const jump = (i: number) => { setOwn({ moves: [], shown: 0 }); setChecked(null); setAt(Math.max(0, Math.min(n, i))); };
 
-  const pos = useMemo(() => {
-    const c = new Chess(game.fens[at]);
-    let last = at ? game.squares[at - 1] : null;
-    for (const m of tried) { const x = c.move(m); last = [x.from, x.to]; }
-    return { fen: tried.length ? c.fen() : game.fens[at], last, over: c.isGameOver() };
-  }, [game, at, tried]);
-  const thinking = (live || tried.length > 0) && !pos.over;
+  const line = useMemo(() => (own.moves.length ? branchOf(game, at, own.moves) : game), [game, at, own.moves]);
+  const now = at + tried.length;
+  const pos = useMemo(() => ({ fen: line.fens[now], last: now ? line.squares[now - 1] : null, over: new Chess(line.fens[now]).isGameOver() || (line.drawn && now === line.sans.length) }), [line, now]);
+  const thinking = (live && !pos.over) || tried.length > 0;
 
   const [, setReady] = useState(false);
   useEffect(() => { void loadIdeas().then(() => setReady(true)); }, []);
@@ -222,47 +224,64 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
         if (!engine.current) {
           const wasm = review.full ? await loadFullEngine() : undefined;
           if (!on) return;
-          engine.current = new Engine(1, wasm);
+          engine.current = new Engine(Math.min(2, workers(review.full)), wasm);
         }
+        if (own.moves.length) {
+          const found = await analyseGame(line, engine.current, review.depth, undefined, known.current, at, () => on);
+          if (on) setChecked({ line, evals: found, rated: rate(line, found) });
+        }
+        if (pos.over || !on) return;
         await engine.current.evaluate(pos.fen, 24, 3, (r) => on && setLines(r));
       } catch (e) { if (on && (e as Error).message !== 'Stopped') setErr((e as Error).message); }
     })();
     return () => { on = false; engine.current?.stop(); };
-  }, [pos.fen, thinking]);
+  }, [line, now, thinking]);
+  function play(san: string) {
+    if (!tried.length && game.sans[at] === san) jump(at + 1);
+    else if (own.moves[own.shown] === san) setOwn({ ...own, shown: own.shown + 1 });
+    else setOwn({ moves: [...tried, san], shown: tried.length + 1 });
+  }
+  const back = () => (own.shown > 1 ? setOwn({ ...own, shown: own.shown - 1 }) : jump(own.shown ? at : at - 1));
+  const forward = () => (!own.shown ? jump(at + 1) : setOwn({ ...own, shown: Math.min(own.moves.length, own.shown + 1) }));
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
-      const to = { ArrowLeft: tried.length ? at : at - 1, ArrowRight: at + 1, ArrowUp: 0, ArrowDown: n }[e.key];
-      if (to !== undefined) { e.preventDefault(); jump(to); }
+      const go = { ArrowLeft: back, ArrowRight: forward, ArrowUp: () => jump(0), ArrowDown: () => jump(n) }[e.key];
+      if (go) { e.preventDefault(); go(); }
     };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
-  }, [at, n, tried.length]);
+  }, [at, n, own]);
 
-  const move = at && !tried.length ? rated.moves[at - 1] : null;
-  const stored = tried.length ? [] : evals[at] ?? [];
+  // The visitor's line and the game are shown the same way; only where the verdicts come from differs.
+  const mine = tried.length > 0;
+  const verdicts = !mine ? { line: game, evals, rated } : checked && now <= checked.line.sans.length && checked.line.fens[now] === pos.fen && checked.line.sans[now - 1] === line.sans[now - 1] ? checked : null;
+  const move = now && verdicts ? verdicts.rated.moves[now - 1] : null;
+  const stored = verdicts?.evals[now] ?? [];
   const list: SavedLine[] = lines.filter(Boolean).length ? lines.filter(Boolean) : stored;
   const top = list[0];
-  const cp = top?.cp ?? (tried.length ? null : rated.cps[at]);
+  const cp = top?.cp ?? verdicts?.rated.cps[now] ?? (mine ? rated.cps[at] : null);
   const chance = cp === null ? 50 : winPct(cp);
   const ply = game.offset + at + tried.length;
   const shapes: Shape[] = [];
-  if (tried.length || live) { if (top?.pv[0]) shapes.push([top.pv[0].slice(0, 2), top.pv[0].slice(2, 4), 'blue']); }
-  else if (move && !['best', 'book', 'forced', 'brilliant', 'great'].includes(move.cls)) {
-    const b = evals[at - 1]?.[0]?.pv[0];
-    if (b && b !== game.ucis[at - 1]) shapes.push([b.slice(0, 2), b.slice(2, 4), 'green']);
+  const weak = !!move && !['best', 'book', 'forced', 'brilliant', 'great'].includes(move.cls);
+  if (live || (mine && !weak)) { if (top?.pv[0] && (!mine || verdicts)) shapes.push([top.pv[0].slice(0, 2), top.pv[0].slice(2, 4), 'blue']); }
+  else if (weak) {
+    const b = verdicts!.evals[now - 1]?.[0]?.pv[0];
+    if (b && b !== line.ucis[now - 1]) shapes.push([b.slice(0, 2), b.slice(2, 4), 'green']);
     // The answer that punishes the move, next to the move that was better.
-    const r = evals[at]?.[0]?.pv[0];
-    if (r && ['mistake', 'blunder', 'inaccuracy'].includes(move.cls)) shapes.push([r.slice(0, 2), r.slice(2, 4), 'red']);
+    const r = verdicts!.evals[now]?.[0]?.pv[0];
+    if (r && ['mistake', 'blunder', 'inaccuracy'].includes(move!.cls)) shapes.push([r.slice(0, 2), r.slice(2, 4), 'red']);
   }
   const key = useMemo(() => rated.moves.flatMap((m, i) => (['brilliant', 'great', 'inaccuracy', 'mistake', 'blunder'].includes(m.cls) ? [i + 1] : [])), [rated]);
   const nextKey = key.find((i) => i > at);
   const bar = (s: Side) => {
-    const p = info[s], mine = rated.moves.map((m, i) => i).filter((i) => i < at && rated.moves[i].white === (s === 'white')).at(-1);
-    const clock = mine === undefined ? null : game.clocks[mine];
+    const p = info[s], last = rated.moves.map((m, i) => i).filter((i) => i < at && rated.moves[i].white === (s === 'white')).at(-1);
+    const clock = last === undefined ? null : game.clocks[last];
     return <div className="player"><span><i className={`dot ${s}`} />{p.name}{p.elo && <small>{p.elo}</small>}</span><span>{rated.accuracy[s] !== null && <small>{rated.accuracy[s]!.toFixed(1)}% accuracy</small>}{clock && <time>{clock}</time>}</span></div>;
   };
   const other: Side = side === 'white' ? 'black' : 'white';
-  const opening = game.opening[at] ?? null;
+  const opening = line.opening[now] ?? null;
+  const best = top && !pos.over ? uciToSan(pos.fen, top.pv, 1)[0] : undefined;
 
   return (
     <>
@@ -273,29 +292,35 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
           {bar(other)}
           <div className="with-bar">
             <div className={`evalbar ${side}`} role="img" aria-label={top ? `Evaluation ${formatEval(top as Eval)}` : 'No evaluation'}><i style={{ height: `${chance}%` }} /></div>
-            <Board fen={pos.fen} side={side} movable="both" lastMove={pos.last} shapes={shapes} badge={move ? { square: game.squares[at - 1][1], className: `c-${move.cls}`, text: GLYPH[move.cls] } : null}
-              onMove={(san) => { if (!tried.length && game.sans[at] === san) jump(at + 1); else setTried([...tried, san]); }} />
+            <Board fen={pos.fen} side={side} movable="both" lastMove={pos.last} shapes={shapes} badge={move ? { square: line.squares[now - 1][1], className: `c-${move.cls}`, text: GLYPH[move.cls] } : null}
+              onMove={play} />
           </div>
           {bar(side)}
           <div className="board-foot"><span>{opening ? <><b>{opening.eco}</b> {opening.name}</> : ''}</span>
-            <span className="nav-moves"><button aria-label="First move" disabled={!at} onClick={() => jump(0)}>«</button><button aria-label="Previous move" disabled={!at && !tried.length} onClick={() => (tried.length ? setTried(tried.slice(0, -1)) : jump(at - 1))}>←</button>
-              <button aria-label="Next move" disabled={at >= n || tried.length > 0} onClick={() => jump(at + 1)}>→</button><button aria-label="Last move" disabled={at >= n} onClick={() => jump(n)}>»</button></span></div>
+            <span className="nav-moves"><button aria-label="First move" disabled={!at} onClick={() => jump(0)}>«</button><button aria-label="Previous move" disabled={!now} onClick={back}>←</button>
+              <button aria-label="Next move" disabled={mine ? own.shown >= own.moves.length : at >= n} onClick={forward}>→</button><button aria-label="Last move" disabled={at >= n} onClick={() => jump(n)}>»</button></span></div>
         </div>
         <section className="coach">
           <header><h1 className="game-title">{info.white.name} against {info.black.name}</h1></header>
           <div className="verdict" aria-live="polite">
-            {tried.length ? <><h2>Your own line</h2><p>{numbered(tried, game.offset + at)}</p></>
-              : move ? <><h2><span className={`mark c-${move.cls}`} aria-hidden="true">{GLYPH[move.cls]}</span>{numbered([game.sans[at - 1]], ply - 1)} <span className="muted">{LABEL[move.cls]}</span></h2><Why c={comment(game, rated, evals, at - 1)} bad={['inaccuracy', 'mistake', 'blunder'].includes(move.cls)} /></>
-                : <><h2>Ready to look through</h2><p>Step through the moves, or go straight to the key moments. Move a piece on the board to try your own idea.</p></>}
+            {mine && <div className="own-line"><b>Your own line</b>{own.moves.map((m, i) => {
+              const c = checked?.line.sans[at + i] === m && checked.line.fens[at + i + 1] === line.fens[at + i + 1] ? checked.rated.moves[at + i].cls : null;
+              return <button key={i} className={i + 1 === own.shown ? 'at' : ''} aria-label={`${m}${c ? `, ${LABEL[c]}` : ''}`} onClick={() => setOwn({ ...own, shown: i + 1 })}>{c && <span className={`mark c-${c}`} aria-hidden="true">{GLYPH[c]}</span>}{i === 0 || (game.offset + at + i) % 2 === 0 ? numbered([m], game.offset + at + i) : m}</button>;
+            })}</div>}
+            {mine && !move ? <><h2>{numbered(tried.slice(-1), ply - 1)}</h2><p>{err ? 'This move could not be checked.' : 'Stockfish is checking your move.'}</p></>
+              : move ? <><h2><span className={`mark c-${move.cls}`} aria-hidden="true">{GLYPH[move.cls]}</span>{numbered([line.sans[now - 1]], ply - 1)} <span className="muted">{LABEL[move.cls]}</span></h2><Why c={comment(verdicts!.line, verdicts!.rated, verdicts!.evals, now - 1)} bad={['inaccuracy', 'mistake', 'blunder'].includes(move.cls)} />
+                {own.shown === 1 && game.sans[at] && <p className="muted">In the game, {numbered([game.sans[at]], game.offset + at)} was played ({LABEL[rated.moves[at].cls].toLowerCase()}).</p>}</>
+                : <><h2>Ready to look through</h2><p>Step through the moves, or go straight to the key moments. Move a piece on the board at any point to try your own move. It is rated and explained like the moves of the game.</p></>}
             <div className="row">
-              {tried.length ? <button className="primary" onClick={() => setTried([])}>Back to the game</button> : <button className="primary" disabled={!nextKey} onClick={() => jump(nextKey!)}>Next key moment</button>}
+              {mine ? <button className="primary" onClick={() => jump(at)}>Back to the game</button> : <button className="primary" disabled={!nextKey} onClick={() => jump(nextKey!)}>Next key moment</button>}
+              <button disabled={!best || (mine && !verdicts)} onClick={() => play(best!)}>{best && !(mine && !verdicts) ? `Best ${now ? 'reply' : 'move'}: ${best}` : 'Best reply'}</button>
               <button onClick={() => setSide(other)}>Flip board</button>
               <button aria-pressed={live} onClick={() => setLive(!live)}>Live engine {live ? 'on' : 'off'}</button>
             </div>
           </div>
           <Graph rated={rated} game={game} evals={evals} at={at} onPick={jump} />
           {err && <p className="error">{err}</p>}
-          <ul className="engine-lines">{list.length ? list.map((l, i) => <li key={i}><b>{formatEval(l as Eval)}</b> {numbered(uciToSan(pos.fen, l.pv, 7), ply)}</li>) : <li>{pos.over || (at === n && !tried.length) ? 'The game is over.' : 'Stockfish is thinking.'}</li>}
+          <ul className="engine-lines">{list.length ? list.map((l, i) => <li key={i}><b>{formatEval(l as Eval)}</b> {numbered(uciToSan(pos.fen, l.pv, 7), ply)}</li>) : <li>{pos.over || (at === n && !mine) ? 'The game is over.' : 'Stockfish is thinking.'}</li>}
             <li className="muted">{review.full ? 'Stockfish 19, full strength' : 'Stockfish 19, small'}{top && `, depth ${lines[0]?.depth ?? review.depth}`}</li></ul>
           <Moves game={game} rated={rated} at={at} onPick={jump} />
           {(!review.full || review.depth < 20) && <div className="row"><button onClick={() => redo(review.full ? 20 : Math.max(16, prefs.depth))}>{review.full ? 'Review again, deeper' : 'Review again at full strength'}</button></div>}

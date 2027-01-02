@@ -4,7 +4,8 @@ A website for learning chess openings from your own games. Anyone can use it: en
 username, get the opening moves that cost you points, and follow a course built to fix them.
 
 - **Game review.** Goes through one game with the full-strength Stockfish 19: accuracy for both players, every move rated from
-  brilliant to blunder, what was better and why, and a graph of the winning chances. Games come from a chess.com or lichess username, a lichess link or a PGN.
+  brilliant to blunder, what was better and why, and a graph of the winning chances.
+  Moves tried on the board are rated and explained the same way. Games come from a chess.com or lichess username, a lichess link or a PGN.
   lichess shares a player's full game list only with people signed in to lichess, so there is a **Connect lichess** button; it needs no set-up.
 - **Opening check.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.

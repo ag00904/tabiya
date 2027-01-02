@@ -236,9 +236,18 @@ await step('one game is reviewed with the full-strength engine', async () => {
 await step('a review survives a reload and lets you try your own moves', async () => {
   await main.reload(); await main.locator('.summary').waitFor();
   const b = await main.locator('cg-board').boundingBox(), q = b.width / 8, sq = (f, r) => [b.x + (f + 0.5) * q, b.y + (7 - r + 0.5) * q];
-  await main.mouse.click(...sq(3, 1)); await main.mouse.click(...sq(3, 3)); await main.getByText('Your own line').waitFor(); await main.getByText('1. d4', { exact: true }).waitFor();
-  await main.waitForFunction(() => /depth (1\d|2\d)/.test(document.querySelector('.engine-lines')?.innerText ?? ''), null, { timeout: 40000 });
+  await main.mouse.click(...sq(3, 1)); await main.mouse.click(...sq(3, 3)); await main.getByText('Your own line').waitFor(); await main.locator('.own-line button', { hasText: '1. d4' }).waitFor();
+  await main.locator('.verdict h2', { hasText: 'Book' }).waitFor({ timeout: 40000 });
   await main.getByRole('button', { name: 'Back to the game' }).click(); await main.getByText('Ready to look through').waitFor();
+  // A move that was not played is rated, explained and answered like the moves of the game: here 7. Qxf6 throws the queen away.
+  await main.locator('.game-moves button').nth(11).click(); await main.evaluate(() => scrollTo(0, 0)); await main.waitForTimeout(300); // the board measures itself again after a scroll
+  await main.mouse.click(...sq(5, 2)); await main.mouse.click(...sq(5, 5));
+  await main.locator('.verdict h2', { hasText: '7. Qxf6 Blunder' }).waitFor({ timeout: 40000 }); await main.getByText('In the game, 7. Qb3 was played (great).').waitFor();
+  assert.match(await main.locator('.verdict').innerText(), /queen/); assert.match(await main.locator('.why-lines .instead').innerText(), /7\. Qb3/); await main.locator('.board-badge.c-blunder').waitFor(); await main.waitForTimeout(400); await snap(main, '16b-own-move');
+  const best = main.getByRole('button', { name: /^Best reply: / }); assert.match(await best.innerText(), /[gQ]xf6/); await best.click();
+  await main.locator('.verdict h2', { hasText: /7\.\.\. [gQ]xf6 (Best|Great)/ }).waitFor({ timeout: 40000 });
+  assert.equal(await main.locator('.own-line button').count(), 2); await main.keyboard.press('ArrowLeft'); await main.locator('.verdict h2', { hasText: '7. Qxf6 Blunder' }).waitFor();
+  await main.keyboard.press('ArrowRight'); await main.locator('.verdict h2', { hasText: '7...' }).waitFor(); await main.getByRole('button', { name: 'Back to the game' }).click(); await main.locator('.verdict h2', { hasText: '6... Nf6' }).waitFor();
   await main.getByText('All games').click(); await main.getByText('Your reviewed games').waitFor(); assert.equal(await main.locator('.games li').count(), 1);
 });
 await step('a game is picked from chess.com, lichess, a link or a file', async () => {
