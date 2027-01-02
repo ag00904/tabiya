@@ -259,12 +259,14 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
   const stored = verdicts?.evals[now] ?? [];
   const list: SavedLine[] = lines.filter(Boolean).length ? lines.filter(Boolean) : stored;
   const top = list[0];
+  // Suggest the move the ratings are measured against, so that playing it is not rated as second best.
+  const advice = stored[0] ?? top;
   const cp = top?.cp ?? verdicts?.rated.cps[now] ?? (mine ? rated.cps[at] : null);
   const chance = cp === null ? 50 : winPct(cp);
   const ply = game.offset + at + tried.length;
   const shapes: Shape[] = [];
   const weak = !!move && !['best', 'book', 'forced', 'brilliant', 'great'].includes(move.cls);
-  if (live || (mine && !weak)) { if (top?.pv[0] && (!mine || verdicts)) shapes.push([top.pv[0].slice(0, 2), top.pv[0].slice(2, 4), 'blue']); }
+  if (live || (mine && !weak)) { if (advice?.pv[0] && (!mine || verdicts)) shapes.push([advice.pv[0].slice(0, 2), advice.pv[0].slice(2, 4), 'blue']); }
   else if (weak) {
     const b = verdicts!.evals[now - 1]?.[0]?.pv[0];
     if (b && b !== line.ucis[now - 1]) shapes.push([b.slice(0, 2), b.slice(2, 4), 'green']);
@@ -281,7 +283,7 @@ function ReviewBoard({ review, note, prefs, redo }: { review: SavedReview; note:
   };
   const other: Side = side === 'white' ? 'black' : 'white';
   const opening = line.opening[now] ?? null;
-  const best = top && !pos.over ? uciToSan(pos.fen, top.pv, 1)[0] : undefined;
+  const best = advice && !pos.over ? uciToSan(pos.fen, advice.pv, 1)[0] : undefined;
 
   return (
     <>
