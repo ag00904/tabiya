@@ -16,7 +16,7 @@ username, get the opening moves that cost you points, and follow a course built 
 - **Trouble spots.** Every position missed in training is kept and asked again on its own, until it is found in two rounds.
 - **Analysis board** with Stockfish, named moves, playing on against the engine and saving lines to your own repertoire.
 - **On the phone.** The main pages sit at the bottom of the screen. The site can be installed like an app, and what has been opened once also works offline (`public/sw.js`).
-- **PGN import**, including lichess studies with variations and comments.
+- **PGN import and export**, including lichess studies with variations and comments.
 - **Google sign-in** (optional) to keep progress on every device.
 
 There is no server to run. The engine works in the visitor's browser, and the site is a set of static files.

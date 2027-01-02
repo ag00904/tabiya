@@ -34,3 +34,16 @@ export function gamePgn(moves, { white, black, result, date, event }) {
   const text = moves.map((m, i) => (i % 2 ? m : `${i / 2 + 1}. ${m}`)).join(' ');
   return `[Event "${event.replace(/["\\]/g, '')}"]\n[Site "Tabiya"]\n[Date "${date.replace(/-/g, '.')}"]\n[White "${white}"]\n[Black "${black}"]\n[Result "${result}"]\n\n${text} ${result}`;
 }
+
+/** A course as PGN, one game for each line, with the notes as comments. */
+export function coursePgn(course) {
+  const clean = (t) => t.replace(/["\\]/g, ''), note = (t) => t.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+  return course.lines.map((l) => {
+    const text = l.moves.map((m, i) => {
+      const number = i % 2 === 0 ? `${i / 2 + 1}. ` : l.notes[i - 1] ? `${(i + 1) / 2}... ` : '', end = i === l.moves.length - 1 && l.end ? ` ${l.end}` : '';
+      const said = note(`${l.notes[i] ?? ''}${end}`);
+      return `${number}${m}${said ? ` {${said}}` : ''}`;
+    }).join(' ');
+    return `[Event "${clean(course.name)}: ${clean(l.name)}"]\n[Site "Tabiya"]\n[White "${clean(l.chapter)}"]\n[Black "${clean(l.name)}"]\n[Result "*"]\n\n${text} *\n`;
+  }).join('\n');
+}

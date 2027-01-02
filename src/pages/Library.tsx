@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Board } from '../Board';
-import { catalogueCourse, fenAfter, findCourse, lib, numbered, often } from '../data';
+import { coursePgn } from '../play.mjs';
+import { catalogueCourse, fenAfter, findCourse, lib, loadNotes, numbered, often } from '../data';
 import { customs, dueAt, personalCourses, setCustom, useData, type Data } from '../store';
 import { Empty, go, Meter } from '../ui';
 import { trainFamily } from './Train';
@@ -125,13 +126,15 @@ function LineList({ course, data, selected, onPick }: { course: Course; data: Da
   );
 }
 
+/** When a course was last practised, 0 for never. */
+export const lastUsed = (c: Course, d: Data) => Math.max(0, ...c.lines.map((l) => d.cards[l.id]?.last ?? 0));
+
 export function Courses() {
   const data = useData();
   const [side, setSide] = useState('all');
   const [level, setLevel] = useState('all');
   // The courses somebody is working on come first, the latest one at the front.
-  const last = (c: Course) => Math.max(0, ...c.lines.map((l) => data.cards[l.id]?.last ?? 0));
-  const list = lib.courses.filter((c) => (side === 'all' || c.side === side) && (level === 'all' || c.level === level)).map((c) => ({ c, t: last(c) })).sort((a, b) => b.t - a.t).map((x) => x.c);
+  const list = lib.courses.filter((c) => (side === 'all' || c.side === side) && (level === 'all' || c.level === level)).map((c) => ({ c, t: lastUsed(c, data) })).sort((a, b) => b.t - a.t).map((x) => x.c);
   const mine = customs(data);
   return (
     <>
@@ -149,7 +152,7 @@ export function Courses() {
   );
 }
 
-function Card({ c, data }: { c: Course; data: Data }) {
+export function Card({ c, data }: { c: Course; data: Data }) {
   const fen = useMemo(() => fenAfter(c.first ? c.first.split(' ').filter((t) => !/^\d+\.+$/.test(t)) : c.lines[0]?.moves.slice(0, 8) ?? []), [c]);
   const n = learned(c, data);
   return (
@@ -170,6 +173,13 @@ export function Diagram({ fen, side }: { fen: string; side: Side }) {
 }
 const PieceEl = ({ cls }: { cls: string }) => <i ref={(n) => { if (n && !n.firstChild) { const p = document.createElement('piece'); p.className = cls; n.append(p); } }} />;
 
+async function savePgn(c: Course) {
+  await loadNotes(c);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([coursePgn(c)], { type: 'application/x-chess-pgn' }));
+  a.download = `${c.name.replace(/[^\w' -]+/g, '')}.pgn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 export function CoursePage({ id }: { id: string }) {
   const data = useData();
   const c = findCourse(id, personalCourses(data));
@@ -188,6 +198,7 @@ export function CoursePage({ id }: { id: string }) {
           <Modes course={c} data={data} />
           {c.source === 'course' && <p className="muted">Learning starts with the lines you will meet most. The numbers show how often each one comes up when people play this opening.</p>}
           <LineList course={c} data={data} selected={sel.id} onPick={(l) => setPick(l.id)} />
+          <div className="row"><button onClick={() => void savePgn(c)}>Save as PGN</button><small className="grow">All lines with their notes, for a lichess study or any chess program.</small></div>
           {c.source === 'custom' && <button className="danger" onClick={(e) => {
             const b = e.currentTarget;
             if (b.dataset.sure) { setCustom(c.id, null); go('/courses'); } else { b.dataset.sure = '1'; b.textContent = 'Press again to delete this course'; }

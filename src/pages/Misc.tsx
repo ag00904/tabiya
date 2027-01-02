@@ -3,9 +3,9 @@ import { hash, parsePgn } from '../chesslib.mjs';
 import { cloudEnabled, useCloud } from '../cloud';
 import { lib, numbered, openingOf } from '../data';
 import { resolveLine } from './Train';
-import { dueLines, field, getData, mergeIn, openSpots, setCustom, setField, streak, today, useData } from '../store';
+import { dueLines, field, getData, mergeIn, openSpots, personalCourses, setCustom, setField, streak, today, useData } from '../store';
 import { GoogleButton, go, LinkChesscom, Meter } from '../ui';
-import { Diagram } from './Library';
+import { Card, Diagram, lastUsed } from './Library';
 import { useNewGames } from './Review';
 import type { Side } from '../types';
 
@@ -18,6 +18,7 @@ export function Home() {
   if (!started) return <Welcome />;
   const due = dueLines(data).filter(resolveLine).length, did = data.days[today()] ?? 0, run = streak(data);
   const spots = openSpots(data).length;
+  const mine = [...lib.courses, ...personalCourses(data).filter((c) => c.source === 'custom')].map((c) => ({ c, t: lastUsed(c, data) })).filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, 3);
   const next = plan?.modules.find((m) => m.lineIds.some((id) => !data.cards[id] && (m.courseId === 'leaks' || resolveLine(id))));
   return (
     <>
@@ -31,9 +32,25 @@ export function Home() {
           : <><h2>{linked ? `Review ${linked.username}'s games` : 'Link your chess.com account'}</h2><p>Your games decide what your course teaches first.</p>{linked ? <button className="primary" onClick={() => go('/review?go=1')}>Review my games</button> : <LinkChesscom button="Link and review" onLinked={() => go('/review?go=1')} />}</>}</article>
       </div>
       {spots > 0 && <div className="panel inline"><p>{spots === 1 ? 'There is 1 position' : `There are ${spots} positions`} you got wrong in practice. A round takes a minute or two.</p><a className="button" href="#/trouble">Fix trouble spots</a></div>}
-      <div className="panel"><div className="figures"><div><b>{did} / {goal}</b><span>lines today</span></div><div><b>{run}</b><span>day streak</span></div><div><b>{Object.keys(data.cards).length}</b><span>lines learned</span></div></div><Meter value={did} max={goal} label="Daily goal" /></div>
+      <div className="panel"><div className="figures"><div><b>{did} / {goal}</b><span>lines today</span></div><div><b>{run}</b><span>day streak</span></div><div><b>{Object.keys(data.cards).length}</b><span>lines learned</span></div></div><Meter value={did} max={goal} label="Daily goal" /><Activity days={data.days} /></div>
+      {!!mine.length && <><h2>Your openings</h2><div className="grid">{mine.map(({ c }) => <Card key={c.id} c={c} data={data} />)}</div></>}
     </>
   );
+}
+
+const WEEKS = 18;
+/** One square a day, a column a week, darker for more lines. */
+function Activity({ days }: { days: Record<string, number> }) {
+  const end = new Date(), cells: { day: string; n: number; text: string }[] = [];
+  end.setHours(12, 0, 0, 0);
+  const start = new Date(end);
+  start.setDate(end.getDate() - ((end.getDay() + 6) % 7) - (WEEKS - 1) * 7);
+  for (const d = start; +d <= +end; d.setDate(d.getDate() + 1)) {
+    const day = today(+d), n = days[day] ?? 0;
+    cells.push({ day, n, text: `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${n} ${n === 1 ? 'line' : 'lines'}` });
+  }
+  const active = cells.filter((c) => c.n).length;
+  return <div className="activity"><div role="img" aria-label={`You practised on ${active} of the last ${cells.length} days`}>{cells.map((c) => <i key={c.day} title={c.text} className={`a${c.n === 0 ? 0 : c.n < 3 ? 1 : c.n < 7 ? 2 : 3}`} />)}</div><small>{active === 1 ? '1 day' : `${active} days`} of practice in the last {WEEKS} weeks</small></div>;
 }
 
 const DEMO = 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7'.split(' ');

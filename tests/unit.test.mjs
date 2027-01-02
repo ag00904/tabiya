@@ -10,7 +10,7 @@ import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
 import { century, opera } from './games.mjs';
 import { LENGTH, render, soundBetween, soundOf } from '../src/sounds.mjs';
 import { buildTree, knownMoves, movesAt, pickReply, useOf } from '../src/tree.mjs';
-import { fallible, gamePgn, humanReply } from '../src/play.mjs';
+import { coursePgn, fallible, gamePgn, humanReply } from '../src/play.mjs';
 import { canonical, emptyState, mergeStates } from '../src/merge.mjs';
 
 test('parseLine reads notes and puzzle marks', () => {
@@ -101,6 +101,15 @@ test('a practice opponent plays what people play, then makes mistakes that fit i
   assert.ok(tally('easy') > tally('medium')); assert.equal(tally('hard'), 0); assert.equal(fallible([], 1, 'easy'), null);
   assert.equal(new Chess().loadPgn(gamePgn(['e4', 'e5', 'Nf3'], { white: 'You', black: 'X', result: '*', date: '2027-01-02', event: 'A "b"' })), undefined);
   const popular = read('popular'), start = popular[posKey(new Chess().fen())]; assert.ok(start.e4 > 1000);
+});
+
+test('a course saved as PGN can be read back with its notes', () => {
+  const c = read('courses').find((x) => x.id === 'petrov'), { texts, lines: notes, ends } = read('notes/petrov');
+  const lines = c.lines.map((l) => ({ ...l, moves: l.moves.split(' '), notes: Object.fromEntries(notes[l.id].map((t, i) => [i, texts[t]])), end: ends[l.id] }));
+  const back = parsePgn(coursePgn({ name: c.name, lines }));
+  for (const l of lines) assert.ok(back.some((b) => b.moves.join(' ').startsWith(l.moves.join(' '))), l.name);
+  const one = back.find((b) => b.moves.join(' ') === lines[0].moves.join(' ')); assert.equal(one.notes[3], lines[0].notes[3]);
+  assert.doesNotThrow(() => new Chess().loadPgn(coursePgn({ name: 'x', lines: lines.slice(0, 1) })));
 });
 
 test('every named opening is played on with an idea for every move', () => {

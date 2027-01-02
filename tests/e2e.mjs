@@ -135,7 +135,7 @@ await step('moves work by clicking the board', async () => {
 await step('due lines appear in practice', async () => {
   await main.evaluate(() => { const d = JSON.parse(localStorage.tabiya); for (const c of Object.values(d.cards)) c.card.due = '2020-01-01T00:00:00Z'; localStorage.tabiya = JSON.stringify(d); });
   await main.reload(); await main.getByText('1 due').click(); await main.getByText('White to move').waitFor(); await snap(main, '07-practice');
-  await goto(main, '/'); await main.getByText('1 line to review').waitFor(); await snap(main, '08-home');
+  await goto(main, '/'); await main.getByText('1 line to review').waitFor(); await main.getByText('1 day of practice in the last 18 weeks').waitFor(); await main.getByRole('heading', { name: 'Italian Game' }).waitFor(); await snap(main, '08-home');
 });
 await step('openings can be searched and learned', async () => {
   await goto(main, '/openings'); await main.getByLabel('Search openings').fill('najdorf'); await main.getByText('Sicilian Defense: Najdorf Variation', { exact: true }).first().click();
@@ -370,7 +370,8 @@ await step('phones have the main pages at the bottom and the question in view', 
   await p.getByText('Your move: e4').waitFor(); const b = await p.locator('.ask').boundingBox(), n = await p.locator('.phone-nav').boundingBox(); assert.ok(b.y + b.height <= n.y, `the question ends at ${b.y + b.height}, the bar starts at ${n.y}`);
   await p.getByRole('button', { name: 'More' }).click(); await p.locator('.sheet').getByText('Openings', { exact: true }).click(); await p.getByRole('heading', { name: 'All openings' }).waitFor(); assert.equal(await p.locator('.sheet').count(), 0);
 });
-await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course'); });
+await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course');
+  const [file] = await Promise.all([main.waitForEvent('download'), main.getByRole('button', { name: 'Save as PGN' }).click()]); assert.equal(file.suggestedFilename(), 'Sicilian Najdorf.pgn'); assert.ok(fs.readFileSync(await file.path(), 'utf8').includes('5... a6 {')); });
 await step('phone layout has no sideways scroll', async () => {
   const p = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });
   await p.goto(base); await p.evaluate((d) => { localStorage.tabiya = d; }, await main.evaluate(() => localStorage.tabiya));
