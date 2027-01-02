@@ -318,7 +318,7 @@ await step('a whole game is played against people\'s moves, judged and reviewed'
     await p.mouse.click(...sq(m.from)); await p.mouse.click(...sq(m.to));
     await p.waitForFunction((n) => document.querySelectorAll('.moves button').length > n, before.length);
   }
-  await turnOf(p); await snap(p, '20-play');
+  await turnOf(p); await type(p, 'Ke9'); await p.getByText('"Ke9" is not a legal move here').waitFor(); await snap(p, '20-play');
   const n = (await moves()).length; await p.getByRole('button', { name: 'Take back' }).click(); await turnOf(p); assert.equal((await moves()).length, n - 2);
   await p.reload(); await p.getByRole('button', { name: 'Go on with your last game' }).click(); assert.equal((await moves()).length, n - 2);
   await p.getByRole('button', { name: 'Stop and get the verdict' }).click(); await p.getByText(/After \d+ moves you were/).waitFor({ timeout: 20000 }); await snap(p, '21-play-verdict');
@@ -370,7 +370,7 @@ await step('phones have the main pages at the bottom and the question in view', 
   await p.getByText('Your move: e4').waitFor(); const b = await p.locator('.ask').boundingBox(), n = await p.locator('.phone-nav').boundingBox(); assert.ok(b.y + b.height <= n.y, `the question ends at ${b.y + b.height}, the bar starts at ${n.y}`);
   await p.getByRole('button', { name: 'More' }).click(); await p.locator('.sheet').getByText('Openings', { exact: true }).click(); await p.getByRole('heading', { name: 'All openings' }).waitFor(); assert.equal(await p.locator('.sheet').count(), 0);
 });
-await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course');
+await step('courses page renders', async () => { await goto(main, '/courses'); await main.getByLabel('Search courses').fill('gambit'); await main.getByRole('heading', { name: 'Danish Gambit' }).waitFor(); assert.equal(await main.getByRole('heading', { name: 'London System' }).count(), 0); await main.getByLabel('Search courses').fill(''); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course');
   const [file] = await Promise.all([main.waitForEvent('download'), main.getByRole('button', { name: 'Save as PGN' }).click()]); assert.equal(file.suggestedFilename(), 'Sicilian Najdorf.pgn'); assert.ok(fs.readFileSync(await file.path(), 'utf8').includes('5... a6 {')); });
 await step('phone layout has no sideways scroll', async () => {
   const p = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });

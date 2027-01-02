@@ -10,7 +10,7 @@ import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
 import { century, opera } from './games.mjs';
 import { LENGTH, render, soundBetween, soundOf } from '../src/sounds.mjs';
 import { buildTree, knownMoves, movesAt, pickReply, useOf } from '../src/tree.mjs';
-import { coursePgn, fallible, gamePgn, humanReply } from '../src/play.mjs';
+import { coursePgn, fallible, gamePgn, humanReply, materialLead } from '../src/play.mjs';
 import { canonical, emptyState, mergeStates } from '../src/merge.mjs';
 
 test('parseLine reads notes and puzzle marks', () => {
@@ -100,6 +100,7 @@ test('a practice opponent plays what people play, then makes mistakes that fit i
   const lines = [{ cp: -80, pv: ['a7a6'] }, { cp: -60, pv: ['b7b6'] }, { cp: 400, pv: ['g7g5'] }], tally = (level) => { let bad = 0; for (let i = 0; i < 1000; i++) bad += fallible(lines, -1, level, () => (i + 0.5) / 1000) === 'g7g5'; return bad; };
   assert.ok(tally('easy') > tally('medium')); assert.equal(tally('hard'), 0); assert.equal(fallible([], 1, 'easy'), null);
   assert.equal(new Chess().loadPgn(gamePgn(['e4', 'e5', 'Nf3'], { white: 'You', black: 'X', result: '*', date: '2027-01-02', event: 'A "b"' })), undefined);
+  assert.equal(materialLead(new Chess().fen()), 0); assert.equal(materialLead('4k3/8/8/8/8/8/P7/R3K3 w - - 0 1'), 6); assert.equal(materialLead('q3k3/8/8/8/8/8/P7/4K3 w - - 0 1'), -8);
   const popular = read('popular'), start = popular[posKey(new Chess().fen())]; assert.ok(start.e4 > 1000);
 });
 

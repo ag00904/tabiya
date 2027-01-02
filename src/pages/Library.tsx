@@ -132,22 +132,25 @@ export const lastUsed = (c: Course, d: Data) => Math.max(0, ...c.lines.map((l) =
 export function Courses() {
   const data = useData();
   const [side, setSide] = useState('all');
+  const [q, setQ] = useState('');
+  const term = q.trim().toLowerCase();
   const [level, setLevel] = useState('all');
   // The courses somebody is working on come first, the latest one at the front.
-  const list = lib.courses.filter((c) => (side === 'all' || c.side === side) && (level === 'all' || c.level === level)).map((c) => ({ c, t: lastUsed(c, data) })).sort((a, b) => b.t - a.t).map((x) => x.c);
+  const list = lib.courses.filter((c) => (side === 'all' || c.side === side) && (level === 'all' || c.level === level) && (!term || `${c.name} ${c.style} ${c.first}`.toLowerCase().includes(term))).map((c) => ({ c, t: lastUsed(c, data) })).sort((a, b) => b.t - a.t).map((x) => x.c);
   const mine = customs(data);
   return (
     <>
       <h1>Courses</h1>
       <p className="lead">{lib.courses.length} openings with notes on the ideas behind the moves. Learn, practise from memory, drill or race the clock.</p>
       <div className="filters">
+        <input type="search" aria-label="Search courses" placeholder="Search courses, e.g. gambit or London" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Side" value={side} onChange={(e) => setSide(e.target.value)}><option value="all">White and Black</option><option value="white">For White</option><option value="black">For Black</option></select>
         <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value)}><option value="all">Every level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
         <a className="button" href="#/create">Import your own course</a>
       </div>
       {!!mine.length && <><h2>Your courses</h2><div className="grid">{mine.map((c) => <Card key={c.id} c={c} data={data} />)}</div><h2>Course library</h2></>}
       <div className="grid">{list.map((c) => <Card key={c.id} c={c} data={data} />)}</div>
-      {!list.length && <p className="muted">No course matches both filters.</p>}
+      {!list.length && <p className="muted">No course matches. Every named opening can also be learned under <a href="#/openings">Openings</a>.</p>}
     </>
   );
 }

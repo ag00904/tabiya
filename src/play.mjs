@@ -29,6 +29,12 @@ export function fallible(lines, me, level, random = Math.random) {
   return choose(all, all.map((l) => Math.exp((cp(l) - best) / LEVELS[level].blind)), random).pv[0];
 }
 
+/** How far White is ahead in material, in pawns. */
+export function materialLead(fen) {
+  const worth = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  return [...fen.split(' ')[0]].reduce((t, ch) => t + (worth[ch.toLowerCase()] ?? 0) * (ch === ch.toLowerCase() ? -1 : 1), 0);
+}
+
 /** PGN of a game from the starting position, for the game review. */
 export function gamePgn(moves, { white, black, result, date, event }) {
   const text = moves.map((m, i) => (i % 2 ? m : `${i / 2 + 1}. ${m}`)).join(' ');

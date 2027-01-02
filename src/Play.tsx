@@ -4,7 +4,7 @@ import { Board } from './Board';
 import { posKey } from './chesslib.mjs';
 import { loadPopular, numbered, openingOf, sideOfPly } from './data';
 import { Engine } from './engine';
-import { fallible, gamePgn, humanReply, LEVELS, type Level } from './play.mjs';
+import { fallible, gamePgn, humanReply, LEVELS, materialLead, type Level } from './play.mjs';
 import { addResult, field, resultsOf, today, useData } from './store';
 import { standing } from './tactics.mjs';
 import { buildTree, movesAt } from './tree.mjs';
@@ -67,6 +67,8 @@ function Game({ course, level, from, base, wasHelped, onNew, onAgain }: { course
   const [helped, setHelped] = useState(wasHelped);
   const [share, setShare] = useState<number | null>(null);
   const [err, setErr] = useState('');
+  const [typed, setTyped] = useState('');
+  const [note, setNote] = useState('');
   const [worth, setWorth] = useState<{ opening: number | null; now: number | null } | null>(null);
   const engine = useRef<Engine | null>(null);
   const counted = useRef(false);
@@ -155,13 +157,15 @@ function Game({ course, level, from, base, wasHelped, onNew, onAgain }: { course
   }, [ply]);
 
   const at = view ?? ply, name = useMemo(() => openingOf(path.slice(0, at)), [path, at]);
+  const lead = materialLead(steps[at].fen) * me;
+  const move = (san: string) => { setShare(null); setTyped(''); setNote(''); setPath([...path, san]); };
   const played = path.some((_, i) => i >= base && sideOfPly(i) === side);
   return (
     <div className="trainer">
       <div>
-        <Board fen={steps[at].fen} side={side} movable={mine && view === null ? side : null} lastMove={steps[at].last} onMove={(san) => { setShare(null); setPath([...path, san]); }} />
+        <Board fen={steps[at].fen} side={side} movable={mine && view === null ? side : null} lastMove={steps[at].last} onMove={move} />
         <div className="board-foot">
-          <span>{name ? <><b>{name.eco}</b> {name.name}</> : 'Starting position'}</span>
+          <span>{name ? <><b>{name.eco}</b> {name.name}</> : 'Starting position'}{lead !== 0 && <small> {lead > 0 ? `You are ${lead} up` : `You are ${-lead} down`} in material</small>}</span>
           <span className="nav-moves">
             <button aria-label="Previous move" disabled={at === 0} onClick={() => setView(at - 1)}>←</button>
             <button aria-label="Next move" disabled={view === null} onClick={() => setView(view! + 1 >= ply ? null : view! + 1)}>→</button>
@@ -192,6 +196,14 @@ function Game({ course, level, from, base, wasHelped, onNew, onAgain }: { course
           <>
             <div className="ask"><b>{mine ? c.inCheck() ? 'You are in check' : 'Your move' : 'Your opponent is thinking'}</b>
               <p>{share !== null && mine ? `${path[ply - 1]} is played in ${share < 0.01 ? 'fewer than 1' : Math.round(share * 100)}% of games from that position.` : mine ? 'No hints here. Play it like a real game.' : ''}</p></div>
+            {note && <p className="info">{note}</p>}
+            <form className="type-move" onSubmit={(e) => {
+              e.preventDefault();
+              if (!mine || !typed.trim()) return;
+              let san = '';
+              try { san = new Chess(steps[ply].fen).move(typed.trim()).san; } catch { setNote(`"${typed}" is not a legal move here. Use notation such as Nf3 or O-O.`); }
+              if (san) { setView(null); move(san); }
+            }}><input aria-label="Type a move" placeholder="Or type a move, e.g. Nf3" value={typed} onChange={(e) => setTyped(e.target.value)} /></form>
             <div className="row"><button disabled={!played} onClick={back}>Take back</button><button onClick={() => { setView(null); setStopped(true); }}>Stop and get the verdict</button></div>
           </>
         )}

@@ -6,3 +6,4 @@ export function humanReply(counts: Record<string, number> | undefined, random?: 
 export function fallible(lines: { cp: number; pv: string[] }[], me: 1 | -1, level: Level, random?: () => number): string | null;
 export function gamePgn(moves: string[], o: { white: string; black: string; result: string; date: string; event: string }): string;
 export function coursePgn(course: Pick<Course, 'name' | 'lines'>): string;
+export function materialLead(fen: string): number;
