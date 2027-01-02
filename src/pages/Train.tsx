@@ -50,8 +50,11 @@ const MODES: [string, string][] = [['learn', 'Learn'], ['practice', 'Practice'],
 function ModeTabs({ course, mode }: { course: Course; mode: string }) {
   const data = useData();
   const n = course.lines.filter((l) => data.cards[l.id]).length;
+  const bar = useRef<HTMLElement>(null);
+  // On a phone the modes scroll sideways, so bring the current one into view.
+  useEffect(() => { const b = bar.current, a = b?.querySelector<HTMLElement>('[aria-current]'); if (b && a) b.scrollLeft = a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2; }, [mode]);
   return (
-    <nav className="tabs" aria-label="Training mode">
+    <nav className="tabs" aria-label="Training mode" ref={bar}>
       {MODES.filter(([m]) => !['best', 'play'].includes(m) || course.source !== 'leaks').map(([m, l]) => <a key={m} href={`#/train/${encodeURIComponent(course.id)}?mode=${m}`} aria-current={m === mode ? 'page' : undefined}>{l}</a>)}
       <span className="muted">{n} of {course.lines.length} lines learned</span>
     </nav>

@@ -357,6 +357,18 @@ await step('a pawn that reaches the end can become any piece', async () => {
   await p.getByRole('button', { name: 'knight' }).waitFor(); await snap(p, '24-promote'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.promote').count(), 0);
   await p.waitForTimeout(300); await play(); await p.getByRole('button', { name: 'knight' }).click(); await p.getByText('hxg8=N').waitFor();
 });
+await step('the site opens without a connection after the first visit', async () => {
+  // Its own server, which is then shut down, and a page without mocked requests, because mocking makes reloads skip the service worker.
+  const own = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'silent' }), home = own.resolvedUrls.local[0], p = await (await browser.newContext()).newPage(); p.setDefaultTimeout(8000); await p.goto(home);
+  await p.waitForFunction(async () => { const c = await caches.open('tabiya-site'), k = (await c.keys()).map((r) => r.url); return !!navigator.serviceWorker.controller && k.some((u) => u.endsWith('.js') && u.includes('/assets/')) && k.some((u) => u.endsWith('courses.json')) && k.some((u) => u.endsWith('stockfish.wasm')); }, null, { timeout: 15000 });
+  own.httpServer.closeAllConnections(); await own.close(); await p.reload(); await p.getByText('Learn the openings you actually play').waitFor();
+  await p.goto(`${home}#/train/italian?mode=practice`); await p.getByText('White to move').waitFor(); await p.context().close();
+});
+await step('phones have the main pages at the bottom and the question in view', async () => {
+  const p = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }); await goto(p, '/train/italian?mode=learn');
+  await p.getByText('Your move: e4').waitFor(); const b = await p.locator('.ask').boundingBox(), n = await p.locator('.phone-nav').boundingBox(); assert.ok(b.y + b.height <= n.y, `the question ends at ${b.y + b.height}, the bar starts at ${n.y}`);
+  await p.getByRole('button', { name: 'More' }).click(); await p.locator('.sheet').getByText('Openings', { exact: true }).click(); await p.getByRole('heading', { name: 'All openings' }).waitFor(); assert.equal(await p.locator('.sheet').count(), 0);
+});
 await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course'); });
 await step('phone layout has no sideways scroll', async () => {
   const p = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });

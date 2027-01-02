@@ -15,6 +15,7 @@ username, get the opening moves that cost you points, and follow a course built 
 - **Play a game.** A whole game from any opening. The opponent picks replies as often as people play them (`public/data/popular.json`), then Stockfish takes over and errs as much as the chosen level allows. It ends with a verdict on the opening and a link to the full review.
 - **Trouble spots.** Every position missed in training is kept and asked again on its own, until it is found in two rounds.
 - **Analysis board** with Stockfish, named moves, playing on against the engine and saving lines to your own repertoire.
+- **On the phone.** The main pages sit at the bottom of the screen. The site can be installed like an app, and what has been opened once also works offline (`public/sw.js`).
 - **PGN import**, including lichess studies with variations and comments.
 - **Google sign-in** (optional) to keep progress on every device.
 
