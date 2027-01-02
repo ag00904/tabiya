@@ -4,16 +4,17 @@ import { whyBad } from './tactics.mjs';
 
 let engine: Engine | null = null;
 /** A move this close to the best one, in centipawns, is as good. */
-const CLOSE = 25;
+const CLOSE = 30;
+/** The node limit makes each search start from an empty memory, so the same move always gets the same verdict. */
+const look = (fen: string) => (engine ??= new Engine(1)).evaluate(fen, 13, 1, undefined, 2_000_000);
 
 interface Score { cp: number; mate: number; pv: string[]; uci: string }
 /** What a move is worth for the side that plays it. */
 async function score(fen: string, san: string): Promise<Score> {
-  engine ??= new Engine(1);
   const x = new Chess(fen), me = x.turn() === 'w' ? 1 : -1;
   x.move(san);
   if (x.isCheckmate()) return { cp: 10000, mate: 0, pv: [], uci: '' };
-  const [e] = await engine.evaluate(x.fen(), 13), m = x.history({ verbose: true })[0];
+  const [e] = await look(x.fen()), m = x.history({ verbose: true })[0];
   return { cp: (e?.cp ?? 0) * me, mate: e?.mate && e.mate * me < 0 ? Math.abs(e.mate) : 0, pv: e?.pv ?? [], uci: m.from + m.to + (m.promotion ?? '') };
 }
 
@@ -45,9 +46,8 @@ export async function whyNot(fen: string, tried: string, wanted: string): Promis
 export async function goodOf(fen: string, sure: string[], named: string[]): Promise<string[]> {
   if (!named.length || sure.length + named.length < 2) return [...sure, ...named];
   try {
-    engine ??= new Engine(1);
     const me = fen.split(' ')[1] === 'w' ? 1 : -1;
-    const [[top], ...all] = await Promise.all([engine.evaluate(fen, 13), ...named.map((m) => score(fen, m))]);
+    const [[top], ...all] = await Promise.all([look(fen), ...named.map((m) => score(fen, m))]);
     const most = Math.max(...all.map((s) => s.cp)), best = Math.max(most, (top?.cp ?? -Infinity) * me);
     return [...sure, ...named.filter((_, i) => best - all[i].cp <= CLOSE || (!sure.length && all[i].cp === most))];
   } catch { return sure.length ? sure : named; }

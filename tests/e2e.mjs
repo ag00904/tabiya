@@ -5,6 +5,9 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { games, mockChesscom } from './fixtures.mjs';
 import { century, opera } from './games.mjs';
+import { Chess } from 'chess.js';
+import { epd } from '../src/chesslib.mjs';
+import { buildTree, movesAt } from '../src/tree.mjs';
 import { LENGTH } from '../src/sounds.mjs';
 
 const shots = process.env.SHOTS;
@@ -145,7 +148,8 @@ await step('drill, time trial and puzzles start', async () => {
   await goto(main, '/puzzles'); await main.getByRole('button', { name: 'Start' }).first().click(); await main.getByText('Find the best continuation').waitFor(); await snap(main, '11-puzzle');
 });
 await step('best moves: any line counts, a weak move is explained, and the line is named at the end', async () => {
-  const c = courses.find((x) => x.id === 'italian'), p = await open();
+  const c = courses.find((x) => x.id === 'italian'), p = await open(), tree = buildTree(c.lines.map((l) => ({ ...l, weight: l.w })));
+  const after = (moves) => { const x = new Chess(); moves.forEach((m) => x.move(m)); return x.fen(); };
   await goto(p, '/course/italian'); await p.getByRole('link', { name: 'Find the best moves' }).click(); await p.getByText('You are not told which line').waitFor();
   const played = () => p.locator('.moves button').allInnerTexts();
   const turn = (n) => p.waitForFunction((k) => document.querySelectorAll('.moves button').length === k && document.querySelector('.ask'), n, { timeout: 6000 });
@@ -156,19 +160,19 @@ await step('best moves: any line counts, a weak move is explained, and the line 
   await p.waitForTimeout(950); await p.getByRole('button', { name: 'Hint' }).click(); await p.getByRole('button', { name: 'Show moves' }).click(); await p.locator('.coach .note b', { hasText: /^2\. / }).first().waitFor();
   let others = 0;
   for (let n = 2; ; n += 2) {
-    const so = await played(), next = c.lines.filter((l) => so.every((m, i) => l.moves[i] === m) && l.moves.length > n).map((l) => l.moves[n]);
+    const so = await played(), next = movesAt(tree, after(so)).map((m) => m.san);
     const names = c.lines.map((l) => l.name), shown = await p.locator('.coach h1').innerText(); assert.ok(!names.includes(shown), shown);
     await type(p, next.at(-1)); // not the main move, where there is a choice
-    if (new Set(next).size > 1) others++;
+    if (next.length > 1) others++;
     await p.waitForFunction((k) => document.querySelector('.finish') || (document.querySelectorAll('.moves button').length === k && document.querySelector('.ask')), n + 2, { timeout: 6000 });
     if (n === 6) await snap(p, '21-best-right');
     if (await p.locator('.finish').count()) break;
   }
   await p.getByText(/right first time/).waitFor(); await p.getByText('To look at again').waitFor(); await p.getByText('Where this leaves you').waitFor(); await snap(p, '22-best-done');
-  const all = await played(); assert.ok(c.lines.some((l) => l.moves.join() === all.join())); console.log('     line:', all.join(' '), '| choices:', others);
+  const all = await played(); assert.ok(tree.get(epd(after(all))).ends.length); console.log('     line:', all.join(' '), '| choices:', others);
   await p.getByRole('button', { name: 'Play again' }).click(); await p.getByText('You are not told which line').waitFor();
   // Good named lines count next to the course's own, but not the ones known to be a mistake.
-  await p.evaluate(() => { Math.random = () => 0; }); await p.getByRole('link', { name: 'Practice', exact: true }).click(); await p.getByRole('link', { name: 'Best moves' }).click();
+  await p.evaluate(() => { Math.random = () => 0; }); await p.getByRole('link', { name: 'Practice', exact: true }).click(); await p.getByRole('link', { name: 'Best moves' }).click(); await p.getByText('You are not told which line').waitFor();
   for (const [n, m] of [[0, 'e4'], [2, 'Nf3'], [4, 'Bc4']]) { await turn(n); await type(p, m); }
   await turn(6); assert.equal((await played())[5], 'Bc5'); await p.getByText(/The lines play \d good moves here/).waitFor({ timeout: 25000 });
   await type(p, 'd4'); await p.getByText('d4 is not one of the best moves. It is a mistake').waitFor({ timeout: 25000 }); await p.waitForTimeout(950);

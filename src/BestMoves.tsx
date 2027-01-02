@@ -100,6 +100,7 @@ function Round({ course, tree, more, notes: ready, met, onAgain }: { course: Cou
     if (moves.includes(san)) return accept();
     const noted = fault(noteAt(ply, san)), v = noted ? { fine: false, text: noted } : await judge(fen, san, moves);
     if (!alive.current) return;
+    if (v?.fine && unsure.includes(san)) return accept();
     if (v?.fine) {
       setMsg({ kind: 'info', text: `${san} is one of the best moves too. ${withoutNext(noteAt(ply, san))} No line of this opening goes on from it, so it is taken back. Can you find ${moves.length > 1 ? 'a move' : 'the move'} the lines play?` });
     } else {
@@ -197,6 +198,7 @@ function Round({ course, tree, more, notes: ready, met, onAgain }: { course: Cou
             {help === 2 && right && right.map((m) => <div className="note" key={m}><b>{numbered([m], ply)}</b><p>{noteAt(ply, m)}</p></div>)}
             <form className="type-move" onSubmit={(e) => {
               e.preventDefault();
+              if (tried) return; // a move is being taken back: keep what was typed
               let san = '';
               try { san = new Chess(fenAfter(path)).move(typed.trim()).san; } catch { setMsg({ kind: 'info', text: `"${typed}" is not a legal move here. Use notation such as Nf3 or O-O.` }); }
               if (san) { void play(san); setTyped(''); }
