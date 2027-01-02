@@ -32,11 +32,11 @@ function fault(fen: string, tried: string, a: Score, b: Score, than: string): st
 }
 
 /** Explains why a move the student tried is not the one to play. Returns null when the engine is unavailable. */
-export async function whyNot(fen: string, tried: string, wanted: string): Promise<string | null> {
+export async function whyNot(fen: string, tried: string, wanted: string): Promise<{ fine: boolean; text: string } | null> {
   try {
     const [a, b] = await Promise.all([score(fen, tried), score(fen, wanted)]);
-    if (b.cp - a.cp <= CLOSE) return `${tried} is a decent move too. This course builds its plans around another one.`;
-    return fault(fen, tried, a, b, wanted);
+    if (b.cp - a.cp <= CLOSE) return { fine: true, text: `${tried} is a good move too, so it does not count as a slip. This course builds its plans around another one.` };
+    return { fine: false, text: fault(fen, tried, a, b, wanted) };
   } catch { return null; }
 }
 

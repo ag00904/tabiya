@@ -61,6 +61,10 @@ fs.writeFileSync('public/data/ideas.json', JSON.stringify(Object.fromEntries(rea
   return [`${posKey(c.fen())} ${moves.at(-1)}`, note];
 }))));
 
+// Replies people really play, for practice games. Rare positions and one-off moves are left out to keep the download small.
+fs.writeFileSync('public/data/popular.json', JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('data/popular.json', 'utf8')))
+  .map(([k, m]) => [k, Object.fromEntries(Object.entries(m).filter(([, n]) => n >= 3))]).filter(([, m]) => Object.values(m).reduce((a, b) => a + b, 0) >= 8))));
+
 // ---- courses: written text plus the generated repertoire around it
 fs.rmSync('public/data/notes', { recursive: true, force: true });
 fs.mkdirSync('public/data/notes', { recursive: true });

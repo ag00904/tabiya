@@ -5,6 +5,7 @@ import { fenAfter, namedLines, numbered, openingOf, sideOfPly } from './data';
 import { MoveList, noteFor } from './Trainer';
 import { sound } from './sound';
 import { explain } from './explain';
+import { spotMiss } from './store';
 import { buildTree, knownMoves, pickReply, useOf, type TreeMove } from './tree.mjs';
 import { epd } from './chesslib.mjs';
 import { standing } from './tactics.mjs';
@@ -109,7 +110,10 @@ function Round({ course, tree, more, notes: ready, met, onAgain }: { course: Cou
     const m = [...k.own, ...k.more].find((x) => x.san === san), u = m && useOf(m, before);
     return u ? noteFor(u.line, u.ply) : explain(steps[p].fen, san, before.at(-1));
   };
-  const slip = (by: string, moves: string[], text: string) => setSlips((s) => (s[ply] ? s : { ...s, [ply]: { ply, tried: by, good: moves, text } }));
+  const slip = (by: string, moves: string[], text: string) => {
+    if (!slips[ply]) spotMiss({ path, want: moves, line: options.map((m) => useOf(m, path)?.line.id).find(Boolean), tried: by || undefined });
+    setSlips((s) => (s[ply] ? s : { ...s, [ply]: { ply, tried: by, good: moves, text } }));
+  };
 
   async function play(san: string) {
     if (!mine || view !== null || tried) return;

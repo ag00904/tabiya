@@ -26,7 +26,7 @@ interface Props {
   badge?: { square: string; className: string; text: string } | null;
 }
 
-/** Chess board with drag, click-to-move, touch and arrows. Pawns promote to a queen. */
+/** Chess board with drag, click-to-move, touch and arrows. A pawn that reaches the end asks what to become. */
 export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove, badge, quiet = false }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
@@ -36,6 +36,7 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
   const shown = useRef({ fen, last: lastMove });
   const back = useRef(0);
   const [miss, setMiss] = useState<{ square: string; n: number } | null>(null);
+  const [promo, setPromo] = useState<{ square: string; color: Side; pick: (p: string | null) => void } | null>(null);
   const shapeKey = JSON.stringify(shapes);
 
   // A layout effect, because it is cleaned up before the next frame. A plain effect can be cleaned up after it.
@@ -63,6 +64,7 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
 
   useEffect(() => {
     clearTimeout(back.current);
+    setPromo(null);
     const chess = new Chess(fen);
     const turn: Side = chess.turn() === 'w' ? 'white' : 'black';
     const can = movable === 'both' || movable === turn;
@@ -74,16 +76,20 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
         free: false, color: can ? turn : undefined, dests, showDests: true,
         events: {
           after: (from, to) => {
-            const c = new Chess(fen);
-            const m = c.move({ from, to, promotion: 'q' });
-            // The parent decides whether the move stands. If it does not, the piece goes back and can be moved again.
-            let answer: 'wrong' | void;
-            flushSync(() => { answer = move.current?.(m.san); });
-            if (shown.current.fen !== fen) return;
             const undo = () => api.current?.set({ fen, turnColor: turn, check: chess.inCheck(), lastMove: lastMove ? (lastMove as Key[]) : undefined, movable: { dests } });
-            if (answer! !== 'wrong') return undo();
-            setMiss((x) => ({ square: to, n: (x?.n ?? 0) + 1 }));
-            back.current = window.setTimeout(undo, 260);
+            const choice = chess.moves({ verbose: true }).some((m) => m.from === from && m.to === to && m.promotion);
+            if (!choice) return finish();
+            setPromo({ square: to, color: turn, pick: (p) => { setPromo(null); if (p) finish(p); else undo(); } });
+            function finish(promotion?: string) {
+              const m = new Chess(fen).move({ from, to, promotion });
+              // The parent decides whether the move stands. If it does not, the piece goes back and can be moved again.
+              let answer: 'wrong' | void;
+              flushSync(() => { answer = move.current?.(m.san); });
+              if (shown.current.fen !== fen) return;
+              if (answer! !== 'wrong') return undo();
+              setMiss((x) => ({ square: to, n: (x?.n ?? 0) + 1 }));
+              back.current = window.setTimeout(undo, 260);
+            }
           },
         },
       },
@@ -99,8 +105,12 @@ export function Board({ fen, side, movable = null, lastMove, shapes = [], onMove
   };
   useEffect(() => draw.current(), [shapeKey, fen]);
 
-  return <div className={`board${miss ? ` miss-${miss.n % 2}` : ''}`} role="img" aria-label={describe(fen, side)}><div ref={el} />
+  return <div className={`board${miss ? ` miss-${miss.n % 2}` : ''}`} role={promo ? 'group' : 'img'} aria-label={describe(fen, side)}><div ref={el} />
     {miss && <i key={miss.n} className="board-miss" aria-hidden="true" style={place(miss.square, side)} />}
+    {promo && <div className="promote cg-wrap" onClick={() => promo.pick(null)} onKeyDown={(e) => { if (e.key === 'Escape') promo.pick(null); }}>
+      <div role="group" aria-label="Promote to" style={{ left: place(promo.square, side).left, [promo.color === side ? 'top' : 'bottom']: 0, flexDirection: promo.color === side ? 'column' : 'column-reverse' }}>
+        {['queen', 'knight', 'rook', 'bishop'].map((p, i) => <button key={p} autoFocus={!i} aria-label={p} onClick={(e) => { e.stopPropagation(); promo.pick(p === 'knight' ? 'n' : p[0]); }}><i ref={(n) => { if (n && !n.firstChild) { const x = document.createElement('piece'); x.className = `${p} ${promo.color}`; n.append(x); } }} /></button>)}
+      </div></div>}
     {badge && <span key={badge.square + badge.text + fen} className={`board-badge ${badge.className}`} aria-hidden="true" style={corner(badge.square, side)}>{badge.text}</span>}</div>;
 }
 

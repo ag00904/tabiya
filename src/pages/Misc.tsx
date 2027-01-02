@@ -3,7 +3,7 @@ import { hash, parsePgn } from '../chesslib.mjs';
 import { cloudEnabled, useCloud } from '../cloud';
 import { lib, numbered, openingOf } from '../data';
 import { resolveLine } from './Train';
-import { dueLines, field, getData, mergeIn, setCustom, setField, streak, today, useData } from '../store';
+import { dueLines, field, getData, mergeIn, openSpots, setCustom, setField, streak, today, useData } from '../store';
 import { GoogleButton, go, LinkChesscom, Meter } from '../ui';
 import { Diagram } from './Library';
 import { useNewGames } from './Review';
@@ -17,6 +17,7 @@ export function Home() {
   const started = plan || Object.keys(data.cards).length > 0 || user;
   if (!started) return <Welcome />;
   const due = dueLines(data).filter(resolveLine).length, did = data.days[today()] ?? 0, run = streak(data);
+  const spots = openSpots(data).length;
   const next = plan?.modules.find((m) => m.lineIds.some((id) => !data.cards[id] && (m.courseId === 'leaks' || resolveLine(id))));
   return (
     <>
@@ -29,6 +30,7 @@ export function Home() {
         <article className="panel big">{plan ? <><h2>{next ? next.title : 'Course finished'}</h2><p>{next ? next.why : 'Review your latest games to get the next one.'}</p><a className="button primary" href={next ? '#/plan' : '#/review'}>{next ? 'Continue my course' : 'Review my games'}</a></>
           : <><h2>{linked ? `Review ${linked.username}'s games` : 'Link your chess.com account'}</h2><p>Your games decide what your course teaches first.</p>{linked ? <button className="primary" onClick={() => go('/review?go=1')}>Review my games</button> : <LinkChesscom button="Link and review" onLinked={() => go('/review?go=1')} />}</>}</article>
       </div>
+      {spots > 0 && <div className="panel inline"><p>{spots === 1 ? 'There is 1 position' : `There are ${spots} positions`} you got wrong in practice. A round takes a minute or two.</p><a className="button" href="#/trouble">Fix trouble spots</a></div>}
       <div className="panel"><div className="figures"><div><b>{did} / {goal}</b><span>lines today</span></div><div><b>{run}</b><span>day streak</span></div><div><b>{Object.keys(data.cards).length}</b><span>lines learned</span></div></div><Meter value={did} max={goal} label="Daily goal" /></div>
     </>
   );

@@ -89,7 +89,7 @@ await step('learn a line, then from memory, then it is scheduled', async () => {
   await main.getByText('Your move: e4').waitFor(); await snap(main, '05-learn');
   for (let i = 0; i < l.moves.length; i += 2) { await main.getByText(`Your move: ${l.moves[i]}`, { exact: true }).waitFor({ timeout: 5000 }); await type(main, l.moves[i]); }
   await main.getByRole('button', { name: 'Test me' }).click();
-  await type(main, 'd4'); await main.getByText(/d4 is not it/).waitFor();
+  await type(main, 'f3'); await main.getByText(/f3 is not it/).waitFor();
   await playLine(main, l.moves, 'white');
   await main.getByText('Where this leaves you').waitFor();
   await main.getByText('One slip').waitFor(); await main.getByText(/You will see this line again/).waitFor(); await snap(main, '06-finish');
@@ -307,13 +307,63 @@ await step('a wrong move with the mouse is marked, goes back, and can be tried a
   await play('a2', 'a3'); await p.locator('.board-miss').waitFor({ state: 'attached' }); await snap(p, '19-wrong-move'); await p.getByText('a3 is not it').waitFor(); await heard(p, ['wrong']);
   await p.waitForTimeout(600); await play('e2', 'e4'); await p.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length >= 2); await heard(p, ['move', 'move']);
 });
+const turnOf = (p) => p.waitForFunction(() => document.querySelector('.finish') || /Your move|in check/.test(document.querySelector('.ask b')?.textContent ?? ''), null, { timeout: 20000 });
+await step('a whole game is played against people\'s moves, judged and reviewed', async () => {
+  const p = await open(); await goto(p, '/train/scandinavian?mode=play'); await p.getByRole('button', { name: 'Easy' }).click(); await p.getByRole('button', { name: 'Start the game' }).click();
+  const sq = await squares(p, true), moves = () => p.$$eval('.moves button', (b) => b.map((x) => x.textContent));
+  for (let i = 0; i < 3; i++) {
+    await turnOf(p); await p.waitForTimeout(260); // the board settles
+    const before = await moves(), c = new Chess(); before.forEach((m) => c.move(m));
+    const all = c.moves({ verbose: true }), m = all.find((x) => x.san === 'Qxd5') ?? all.find((x) => x.san === 'Nf6') ?? all.find((x) => x.san === 'a6') ?? all[0];
+    await p.mouse.click(...sq(m.from)); await p.mouse.click(...sq(m.to));
+    await p.waitForFunction((n) => document.querySelectorAll('.moves button').length > n, before.length);
+  }
+  await turnOf(p); await snap(p, '20-play');
+  const n = (await moves()).length; await p.getByRole('button', { name: 'Take back' }).click(); await turnOf(p); assert.equal((await moves()).length, n - 2);
+  await p.reload(); await p.getByRole('button', { name: 'Go on with your last game' }).click(); assert.equal((await moves()).length, n - 2);
+  await p.getByRole('button', { name: 'Stop and get the verdict' }).click(); await p.getByText(/After \d+ moves you were/).waitFor({ timeout: 20000 }); await snap(p, '21-play-verdict');
+  await p.evaluate(() => { localStorage['tabiya-game-prefs'] = JSON.stringify({ full: false, depth: 13 }); });
+  await p.getByRole('button', { name: 'Review this game' }).click(); await p.locator('.summary').waitFor({ timeout: 60000 }); assert.ok(await p.getByText('Easy opponent against You').count());
+});
+await step('a finished game counts in the record', async () => {
+  const p = await open(); await goto(p, '/');
+  await p.evaluate(() => { localStorage['tabiya-play'] = JSON.stringify({ course: 'italian', level: 'easy', helped: false, over: false, path: 'e4 e5 Nf3 Nc6 Bc4 Nd4 c3 Nxf3+ Qxf3 d6'.split(' ') }); });
+  await goto(p, '/train/italian?mode=play'); await p.getByRole('button', { name: 'Go on with your last game' }).click(); await p.waitForTimeout(300);
+  const sq = await squares(p); await p.mouse.click(...sq('f3')); await p.mouse.click(...sq('f7'));
+  await p.getByText('You won by checkmate').waitFor(); await p.getByRole('button', { name: 'Change opponent' }).click(); await p.getByText('won', { exact: true }).waitFor();
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.tabiya).trials['play/italian/win']), 1);
+});
+await step('a position missed in practice becomes a trouble spot until it is found twice', async () => {
+  const p = await open(), l = courses.find((c) => c.id === 'italian').lines.find((x) => x.id.endsWith('fried-liver-attack'));
+  await goto(p, `/train/italian?mode=practice&line=${encodeURIComponent(l.id)}`); await playLine(p, l.moves.slice(0, 4), 'white');
+  await p.waitForFunction(() => document.querySelectorAll('.moves button:not(:disabled)').length === 4);
+  // Another good move is no slip, a bad one is.
+  await type(p, 'Bb5'); await p.getByText(/Bb5 is a good move too|is also in this course/).waitFor({ timeout: 20000 });
+  assert.equal(await p.evaluate(() => Object.keys(JSON.parse(localStorage.tabiya ?? '{}').spots ?? {}).length), 0);
+  await type(p, 'Nxe5'); await p.waitForFunction(() => Object.keys(JSON.parse(localStorage.tabiya ?? '{}').spots ?? {}).length === 1, null, { timeout: 20000 });
+  await goto(p, '/trouble'); await p.getByText('1 position to fix').waitFor(); await p.getByText('What you get wrong').click(); await snap(p, '22-trouble');
+  for (const wrong of [true, false, false]) {
+    await p.getByRole('button', { name: 'Start' }).click();
+    if (wrong) { await type(p, 'Nxe5'); await p.getByText(/Nxe5 is not it/).waitFor({ timeout: 20000 }); }
+    await type(p, 'Bc4'); await p.getByText(wrong ? 'The move is Bc4' : 'Right, Bc4').waitFor(); await snap(p, '23-trouble-answer');
+    await p.getByRole('button', { name: 'Finish' }).click(); await p.getByRole('button', { name: 'Back to trouble spots' }).click();
+  }
+  await p.getByText('No trouble spots').waitFor();
+});
+await step('a pawn that reaches the end can become any piece', async () => {
+  const p = await open(); await goto(p, '/analysis?moves=h4,g5,hxg5,h6,gxh6,Nc6,h7,Rb8'); const sq = await squares(p); await p.waitForTimeout(300);
+  const play = async () => { await p.mouse.click(...sq('h7')); await p.mouse.click(...sq('g8')); };
+  await play();
+  await p.getByRole('button', { name: 'knight' }).waitFor(); await snap(p, '24-promote'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.promote').count(), 0);
+  await p.waitForTimeout(300); await play(); await p.getByRole('button', { name: 'knight' }).click(); await p.getByText('hxg8=N').waitFor();
+});
 await step('courses page renders', async () => { await goto(main, '/courses'); await snap(main, '13-courses'); await goto(main, '/course/najdorf'); await snap(main, '14-course'); });
 await step('phone layout has no sideways scroll', async () => {
   const p = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });
   await p.goto(base); await p.evaluate((d) => { localStorage.tabiya = d; }, await main.evaluate(() => localStorage.tabiya));
   const saved = await main.evaluate(() => localStorage['tabiya-games']), reviewed = JSON.parse(saved)[0].info.id;
   await p.evaluate((d) => { localStorage['tabiya-games'] = d; }, saved);
-  for (const [i, h] of ['/', '/plan', '/review', '/game', `/game?id=${reviewed}`, '/courses', '/openings', '/opening/sicilian-defense', '/train/italian', '/train/italian?mode=best', '/analysis', '/settings', '/create', '/puzzles'].entries()) {
+  for (const [i, h] of ['/', '/plan', '/review', '/game', `/game?id=${reviewed}`, '/courses', '/openings', '/opening/sicilian-defense', '/train/italian', '/train/italian?mode=best', '/analysis', '/settings', '/create', '/puzzles', '/train/italian?mode=play', '/trouble'].entries()) {
     await goto(p, h); await p.reload(); await p.waitForSelector('h1'); await snap(p, `m${String(i).padStart(2, '0')}`);
     const w = await p.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= 391, `${h} is ${w}px wide`);
   }

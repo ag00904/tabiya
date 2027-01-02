@@ -10,6 +10,7 @@ import { accuracies, rateGame, sacrifice, winPct } from '../src/rate.mjs';
 import { century, opera } from './games.mjs';
 import { LENGTH, render, soundBetween, soundOf } from '../src/sounds.mjs';
 import { buildTree, knownMoves, movesAt, pickReply, useOf } from '../src/tree.mjs';
+import { fallible, gamePgn, humanReply } from '../src/play.mjs';
 import { canonical, emptyState, mergeStates } from '../src/merge.mjs';
 
 test('parseLine reads notes and puzzle marks', () => {
@@ -40,14 +41,15 @@ test('parsePgn drops prefixes and exact duplicates', () => {
 });
 
 test('merging two devices keeps the newest work and is order independent', () => {
-  const a = { ...emptyState(), cards: { x: { last: 5 }, y: { last: 1 } }, days: { d: 2 }, customs: { c: { t: 9, value: null } }, fields: { theme: { t: 1, value: 'dark' } } };
-  const b = { ...emptyState(), cards: { x: { last: 3 }, z: { last: 2 } }, days: { d: 4 }, customs: { c: { t: 5, value: { id: 'c' } } }, fields: { theme: { t: 2, value: 'light' } } };
+  const a = { ...emptyState(), cards: { x: { last: 5 }, y: { last: 1 } }, days: { d: 2 }, spots: { p: { t: 4, ok: 2 } }, customs: { c: { t: 9, value: null } }, fields: { theme: { t: 1, value: 'dark' } } };
+  const b = { ...emptyState(), cards: { x: { last: 3 }, z: { last: 2 } }, days: { d: 4 }, spots: { p: { t: 3, ok: 0 } }, customs: { c: { t: 5, value: { id: 'c' } } }, fields: { theme: { t: 2, value: 'light' } } };
   const m = mergeStates(a, b);
   assert.equal(canonical(m), canonical(mergeStates(b, a)));
   assert.equal(canonical(m), canonical(mergeStates(m, b)));
   assert.equal(m.cards.x.last, 5);
   assert.deepEqual(Object.keys(m.cards).sort(), ['x', 'y', 'z']);
   assert.equal(m.days.d, 4);
+  assert.equal(m.spots.p.ok, 2);
   assert.equal(m.customs.c.value, null, 'a newer deletion wins');
   assert.equal(m.fields.theme.value, 'light');
 });
@@ -90,6 +92,15 @@ test('a course gives one answer to each position it teaches, except where the wr
       });
     }
   }
+});
+
+test('a practice opponent plays what people play, then makes mistakes that fit its level', () => {
+  assert.equal(humanReply(undefined), null); assert.equal(humanReply({ e4: 7 }), null);
+  assert.deepEqual(humanReply({ e5: 30, c5: 10 }, () => 0.8), { san: 'c5', share: 0.25 });
+  const lines = [{ cp: -80, pv: ['a7a6'] }, { cp: -60, pv: ['b7b6'] }, { cp: 400, pv: ['g7g5'] }], tally = (level) => { let bad = 0; for (let i = 0; i < 1000; i++) bad += fallible(lines, -1, level, () => (i + 0.5) / 1000) === 'g7g5'; return bad; };
+  assert.ok(tally('easy') > tally('medium')); assert.equal(tally('hard'), 0); assert.equal(fallible([], 1, 'easy'), null);
+  assert.equal(new Chess().loadPgn(gamePgn(['e4', 'e5', 'Nf3'], { white: 'You', black: 'X', result: '*', date: '2027-01-02', event: 'A "b"' })), undefined);
+  const popular = read('popular'), start = popular[posKey(new Chess().fen())]; assert.ok(start.e4 > 1000);
 });
 
 test('every named opening is played on with an idea for every move', () => {

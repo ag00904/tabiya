@@ -108,6 +108,10 @@ export function namedLines(course: Course): { lines: Line[]; notes: Promise<unkn
 /** The review works without these, so a failed download is not fatal. */
 export const loadIdeas = () => get<Record<string, string>>('ideas').then((x) => { lib.ideas = x; }).catch(() => {});
 
+let popular: Promise<Record<string, Record<string, number>>> | null = null;
+/** How often each reply is played, by position. Practice games work without it, so a failed download is not fatal. */
+export const loadPopular = () => (popular ??= get<Record<string, Record<string, number>>>('popular').catch((): Record<string, Record<string, number>> => { popular = null; return {}; }));
+
 const loading = new Map<string, Promise<void>>();
 /** Fetches the explanations for a course the first time it is trained. Lines work without them, so a failed download is not fatal. */
 export function loadNotes(course: Course): Promise<void> {

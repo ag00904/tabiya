@@ -1,0 +1,36 @@
+// Chooses the opponent's moves in a practice game. Pure functions, so the unit tests can run them in Node.
+
+/** One item, picked with the given weights. */
+export function choose(items, weights, random = Math.random) {
+  let r = random() * weights.reduce((a, b) => a + b, 0);
+  return items[weights.findIndex((w) => (r -= w) < 0)] ?? items[0];
+}
+
+/** How the engine plays: how far it looks, how many moves it considers, and the loss in centipawns it finds hard to notice. */
+export const LEVELS = {
+  easy: { name: 'Easy', depth: 5, lines: 14, blind: 110 },
+  medium: { name: 'Medium', depth: 8, lines: 8, blind: 40 },
+  hard: { name: 'Hard', depth: 13, lines: 4, blind: 10 },
+};
+
+/** A reply people really play here, in proportion to how often. Null when too few games reached the position. */
+export function humanReply(counts, random = Math.random) {
+  const all = Object.entries(counts ?? {}), n = all.reduce((t, [, c]) => t + c, 0);
+  if (n < 8) return null;
+  const [san, c] = choose(all, all.map(([, x]) => x), random);
+  return { san, share: c / n };
+}
+
+/** An engine move that is sometimes not the best. `lines` are scored for White, `me` is 1 for White and -1 for Black. */
+export function fallible(lines, me, level, random = Math.random) {
+  const all = lines.filter((l) => l?.pv.length), cp = (l) => Math.max(-1500, Math.min(1500, l.cp)) * me;
+  if (!all.length) return null;
+  const best = Math.max(...all.map(cp));
+  return choose(all, all.map((l) => Math.exp((cp(l) - best) / LEVELS[level].blind)), random).pv[0];
+}
+
+/** PGN of a game from the starting position, for the game review. */
+export function gamePgn(moves, { white, black, result, date, event }) {
+  const text = moves.map((m, i) => (i % 2 ? m : `${i / 2 + 1}. ${m}`)).join(' ');
+  return `[Event "${event.replace(/["\\]/g, '')}"]\n[Site "Tabiya"]\n[Date "${date.replace(/-/g, '.')}"]\n[White "${white}"]\n[Black "${black}"]\n[Result "${result}"]\n\n${text} ${result}`;
+}

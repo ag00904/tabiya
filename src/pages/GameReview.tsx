@@ -12,6 +12,7 @@ import type { Commentary } from '../commentary.mjs';
 import type { MoveClass, Rated } from '../rate.mjs';
 import type { Side } from '../types';
 import { Meter } from '../ui';
+import { savedGame } from '../Play';
 
 const SOURCES = [['chesscom', 'chess.com'], ['lichess', 'lichess'], ['pgn', 'PGN or link']] as const;
 type Source = (typeof SOURCES)[number][0];
@@ -43,6 +44,14 @@ export function GameReview({ query }: { query: URLSearchParams }) {
   useEffect(() => () => { run.current++; engine.current?.destroy(); }, []);
   // The address names the review, so links, reloads and the back button work.
   useEffect(() => { cancel(); setErr(''); setNote(''); setShown(savedReviews().find((r) => r.info.id === query.get('id')) ?? null); }, [query]);
+
+  // A practice game that has just been played comes straight here.
+  useEffect(() => {
+    if (query.get('from') !== 'play') return;
+    const g = savedGame();
+    history.replaceState(null, '', '#/game');
+    if (g?.pgn) void start(g.pgn, g.side === 'black' ? 'black' : 'white');
+  }, [query]);
 
   async function start(pgn: string, side: Side, use = prefs) {
     setErr(''); setNote('');

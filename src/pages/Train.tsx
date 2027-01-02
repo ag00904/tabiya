@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board } from '../Board';
 import { catalogueCourse, findCourse, learnOrder, lib, loadNotes, sideOfPly } from '../data';
-import { dueLines, field, getData, personalCourses, recordTrial, useData } from '../store';
+import { dueLines, field, getData, openSpots, personalCourses, recordTrial, spotMiss, useData } from '../store';
 import { BestMoves } from '../BestMoves';
+import { Play } from '../Play';
 import { LineTrainer, sideFor, type Mode } from '../Trainer';
 import { sound } from '../sound';
 import { soundOf } from '../sounds.mjs';
@@ -20,9 +21,9 @@ export function resolveLine(id: string): { course: Course; line: Line } | null {
   return course && line ? { course, line } : null;
 }
 
-/** #/train/<course>?mode=learn|practice|best|drill|trial&line=<id>&set=plan */
+/** #/train/<course>?mode=learn|practice|best|play|drill|trial&line=<id>&set=plan */
 export function Train({ courseId, query }: { courseId: string; query: URLSearchParams }) {
-  const mode = (query.get('mode') ?? 'learn') as Mode | 'trial' | 'best';
+  const mode = (query.get('mode') ?? 'learn') as Mode | 'trial' | 'best' | 'play';
   const only = query.get('line');
   const course = findCourse(courseId, personalCourses());
   const queue = useMemo(() => {
@@ -40,17 +41,18 @@ export function Train({ courseId, query }: { courseId: string; query: URLSearchP
   const back = course.source === 'leaks' ? '#/plan' : `#/course/${encodeURIComponent(course.id)}`;
   const tabs = <ModeTabs course={course} mode={mode} />;
   if (mode === 'trial') return <>{tabs}<TimeTrial course={course} back={back} /></>;
+  if (mode === 'play') return <>{tabs}<nav className="crumbs"><a href={back}>← {course.name}</a></nav><Play key={course.id} course={course} /></>;
   if (mode === 'best') return <>{tabs}<Best course={course} back={back} /></>;
   return <>{tabs}<Queue key={mode} items={queue.map((line) => ({ course, line }))} mode={mode} back={back} title={course.name} /></>;
 }
 
-const MODES: [string, string][] = [['learn', 'Learn'], ['practice', 'Practice'], ['best', 'Best moves'], ['drill', 'Drill'], ['trial', 'Time trial']];
+const MODES: [string, string][] = [['learn', 'Learn'], ['practice', 'Practice'], ['best', 'Best moves'], ['play', 'Play a game'], ['drill', 'Drill'], ['trial', 'Time trial']];
 function ModeTabs({ course, mode }: { course: Course; mode: string }) {
   const data = useData();
   const n = course.lines.filter((l) => data.cards[l.id]).length;
   return (
     <nav className="tabs" aria-label="Training mode">
-      {MODES.filter(([m]) => m !== 'best' || course.source !== 'leaks').map(([m, l]) => <a key={m} href={`#/train/${encodeURIComponent(course.id)}?mode=${m}`} aria-current={m === mode ? 'page' : undefined}>{l}</a>)}
+      {MODES.filter(([m]) => !['best', 'play'].includes(m) || course.source !== 'leaks').map(([m, l]) => <a key={m} href={`#/train/${encodeURIComponent(course.id)}?mode=${m}`} aria-current={m === mode ? 'page' : undefined}>{l}</a>)}
       <span className="muted">{n} of {course.lines.length} lines learned</span>
     </nav>
   );
@@ -119,6 +121,7 @@ export function Puzzles() {
       <div className="grid two">
         <article className="panel"><h2>Punish the mistake</h2><p>{traps.length} positions from the courses, from Legal's Mate to the mistakes people make most often online.</p>
           <button className="primary" onClick={() => setSet(shuffle(traps).slice(0, 20))}>Start</button></article>
+        {!!openSpots(data).length && <article className="panel"><h2>Trouble spots</h2><p>{openSpots(data).length === 1 ? 'A position' : `${openSpots(data).length} positions`} you got wrong in training.</p><a className="button primary" href="#/trouble">Fix them</a></article>}
         <article className="panel"><h2>From your own games</h2>
           {own?.lines.length ? <><p>{own.lines.length} positions where you missed the best move.</p><button className="primary" onClick={() => setSet(shuffle(own.lines).slice(0, 20).map((line) => ({ course: own, line })))}>Start</button></>
             : <><p>Review your chess.com games and your missed chances turn into puzzles.</p><a className="button" href="#/review">Review my games</a></>}
@@ -169,7 +172,7 @@ function TimeTrial({ course, back }: { course: Course; back: string }) {
       <div className="trainer">
         <Board fen={view.fen} side={side} lastMove={view.last} movable={left > 0 && !over && !answer ? side : null} quiet onMove={(san) => {
           if (pos.ok.has(san)) { sound(soundOf(san)); setScore(score + 1); setI(i + 1); } else {
-            sound('wrong'); setStrikes(strikes + 1); setAnswer([...pos.ok].join(' or '));
+            sound('wrong'); if (course.source !== 'leaks') spotMiss({ path: pos.moves, want: [...pos.ok], line: pos.line.id, tried: san }); setStrikes(strikes + 1); setAnswer([...pos.ok].join(' or '));
             setTimeout(() => { setAnswer(null); setI((x) => x + 1); }, 1600);
             return 'wrong';
           }

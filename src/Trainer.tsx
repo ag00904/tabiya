@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import { Board, type Shape } from './Board';
 import { fenAfter, numbered, often, openingOf, sideOfPly } from './data';
 import { explain } from './explain';
-import { dueAt, getData, recordReview } from './store';
+import { dueAt, getData, recordReview, spotMiss } from './store';
 import { sound } from './sound';
 import { whyNot } from './why';
 import type { Course, Line, Side } from './types';
@@ -94,14 +94,23 @@ export function LineTrainer({ course, line: initial, mode, puzzle, skip = 0, onD
     if (other) { setMsg({ kind: 'info', text: `${san} is also in this course (${other.name}). This line continues with a different move.` }); return; }
     sound('wrong');
     const at = ply;
-    void whyNot(fens.f[ply], san, want).then((why) => { if (why && plyNow.current === at) setWhy(why); });
+    const counts = phase === 'recall' && !puzzle && course.source !== 'leaks', miss = () => { if (counts && !tries) spotMiss({ path: line.moves.slice(0, at), want: [want], line: line.id, tried: san }); };
+    void whyNot(fens.f[ply], san, want).then((why) => {
+      // A move as good as the one in the line is no slip.
+      const fine = !!why?.fine && phase === 'recall' && !puzzle;
+      if (!fine) miss(); else if (!recorded.current) setMisses((m) => Math.max(0, m - 1));
+      if (!why || plyNow.current !== at) return;
+      if (fine) { setTries((t) => Math.max(0, t - 1)); setMsg({ kind: 'info', text: why.text }); } else setWhy(why.text);
+    });
     setWhy(null);
     if (phase === 'learn') { setMsg({ kind: 'wrong', text: `${san} is not the move here. The arrow shows ${want}.` }); return 'wrong'; }
     setMisses(misses + 1); setTries(tries + 1);
     setMsg({ kind: 'wrong', text: tries === 0 ? `${san} is not it. Try once more.` : `The move is ${want}. ${noteFor(line, ply)}` });
     return 'wrong';
   }
-  function reveal() { setMisses(misses + 1); setTries(2); setMsg({ kind: 'wrong', text: `The move is ${line.moves[ply]}. ${noteFor(line, ply)}` }); }
+  function reveal() {
+    if (!tries && !puzzle && course.source !== 'leaks') spotMiss({ path: line.moves.slice(0, ply), want: [line.moves[ply]], line: line.id });
+    setMisses(misses + 1); setTries(2); setMsg({ kind: 'wrong', text: `The move is ${line.moves[ply]}. ${noteFor(line, ply)}` }); }
 
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
