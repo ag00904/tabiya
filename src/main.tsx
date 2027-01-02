@@ -6,6 +6,7 @@ import 'chessground/assets/chessground.cburnett.css';
 import './style.css';
 import { startCloud } from './cloud';
 import { loadLibrary } from './data';
+import { finishLichess } from './lichess';
 import { dueLines, field, useData } from './store';
 import { startClickSounds } from './sound';
 import { AccountMenu, Empty, SoundButton, useRoute } from './ui';
@@ -51,7 +52,7 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
 
 function Boot() {
   const [state, set] = useState<'loading' | 'ready' | 'failed'>('loading');
-  useEffect(() => { loadLibrary().then(() => { set('ready'); void startCloud(); }, () => set('failed')); }, []);
+  useEffect(() => { Promise.all([loadLibrary(), finishLichess().catch(() => null)]).then(() => { set('ready'); void startCloud(); }, () => set('failed')); }, []);
   if (state === 'ready') return <App />;
   return <main>{state === 'loading' ? <p className="muted loading">Loading openings</p> : <Empty title="The openings did not load"><button className="primary" onClick={() => location.reload()}>Try again</button></Empty>}</main>;
 }

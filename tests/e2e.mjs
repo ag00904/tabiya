@@ -212,16 +212,30 @@ await step('a review survives a reload and lets you try your own moves', async (
 });
 await step('a game is picked from chess.com, lichess, a link or a file', async () => {
   const p = await open(); let asked = [];
-  await p.route('https://lichess.org/**', (r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/x-chess-pgn', headers: { 'access-control-allow-origin': '*' }, body: r.request().url().includes('export') ? century : `${opera}\n\n\n${century}\n\n\n` }); });
+  // Answers like lichess: the game list needs a token, the latest game does not.
+  await p.route('https://lichess.org/**', (r) => {
+    const q = r.request(), u = new URL(q.url()), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization', 'access-control-allow-methods': '*' }; asked.push(q.url());
+    const send = (body, status = 200) => r.fulfill({ status, headers: cors, body });
+    if (q.method() === 'OPTIONS') return send('');
+    if (u.pathname === '/oauth') return r.fulfill({ status: 302, headers: { location: `${u.searchParams.get('redirect_uri')}?code=c0de&state=${u.searchParams.get('state')}` } });
+    if (u.pathname === '/api/token') return send(JSON.stringify(/code=c0de/.test(q.postData()) && /code_verifier=[\w-]{43}/.test(q.postData()) ? { access_token: 'tok', expires_in: 1000 } : {}));
+    const signed = q.headers().authorization === 'Bearer tok';
+    if (u.pathname === '/api/account') return send('{"username":"Someone"}', signed ? 200 : 401);
+    if (u.pathname.startsWith('/api/games/user')) return send(`${opera}\n\n\n${century}\n\n\n`, signed ? 200 : 404);
+    return send(century);
+  });
   await goto(p, '/game'); await p.getByLabel('Engine', { exact: true }).selectOption('small'); await p.getByLabel('Depth').selectOption('13');
   await p.getByLabel('chess.com username').fill('testplayer'); await p.getByRole('button', { name: 'Show games' }).click(); await p.getByText('Games of TestPlayer').waitFor(); assert.equal(await p.locator('.games li').count(), 28); await snap(p, '17-game-list');
   await p.locator('.game-row').first().click(); await p.locator('.summary').waitFor({ timeout: 60000 }); await p.locator('.evalbar.black').waitFor();
   await p.getByRole('link', { name: 'Game review' }).click(); await p.getByRole('button', { name: 'lichess', exact: true }).click(); await p.getByLabel('lichess username').fill('someone'); await p.getByRole('button', { name: 'Show games' }).click();
-  await p.getByText('Games of someone').waitFor(); assert.match(asked[0], /games\/user\/someone\?max=30/); assert.ok((await p.locator('.game-row').count()) >= 3);
+  await p.getByText('Games of someone').waitFor(); const rows = () => p.getByRole('button', { name: /Byrne|Morphy/ }).count();
+  assert.equal(await rows(), 1); await snap(p, '18-lichess'); await p.getByRole('button', { name: 'Connect lichess' }).click();
+  await p.getByText('Connected to lichess as Someone.').waitFor(); assert.ok(!p.url().includes('code='));
+  await p.getByRole('button', { name: 'Show games' }).click(); await p.waitForFunction(() => /Morphy/.test(document.body.innerText)); assert.equal(await rows(), 2);
   await p.getByRole('button', { name: 'PGN or link' }).click(); const box = p.getByLabel('PGN or lichess link'), go = p.getByRole('button', { name: 'Review this game' });
   await box.fill('https://www.chess.com/game/live/123'); await go.click(); await p.getByText('chess.com does not let other sites open a game from its link.').first().waitFor();
   await box.fill('1. e4 e5 2. Qh7'); await go.click(); await p.getByText('This is not a PGN the site can read.').waitFor();
-  await box.fill('https://lichess.org/abcdEFGH/black#12'); await go.click(); await p.locator('.summary').waitFor({ timeout: 60000 }); assert.match(asked.at(-1), /export\/abcdEFGH\?/); assert.equal((await marks(p))[33], 'Be6, Brilliant');
+  await box.fill('https://lichess.org/game/abcdEFGH/black#12'); await go.click(); await p.locator('.summary').waitFor({ timeout: 60000 }); assert.match(asked.at(-1), /export\/abcdEFGH\?/); assert.equal((await marks(p))[33], 'Be6, Brilliant');
   await p.getByText('All games').click(); await p.getByLabel('PGN file').setInputFiles({ name: 'two.pgn', mimeType: 'text/plain', buffer: Buffer.from(`${opera}\n\n${century}`) }); await p.getByText('Games in this file').waitFor();
 });
 /** A page that writes down which sounds it plays. Every sound has its own length. */

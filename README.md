@@ -5,6 +5,7 @@ username, get the opening moves that cost you points, and follow a course built 
 
 - **Game review.** Goes through one game with the full-strength Stockfish 19: accuracy for both players, every move rated from
   brilliant to blunder, what was better and why, and a graph of the winning chances. Games come from a chess.com or lichess username, a lichess link or a PGN.
+  lichess shares a player's full game list only with people signed in to lichess, so there is a **Connect lichess** button; it needs no set-up.
 - **Opening check.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.
 - **23 courses, 1,193 lines.** Each line stops where the opening is over, usually between move 7 and 12, and ends with a plan. You learn the lines that come up most first. They cover the replies people really play, and every move of both sides comes with the idea behind it.

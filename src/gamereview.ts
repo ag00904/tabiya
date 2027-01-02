@@ -113,21 +113,3 @@ function write(list: SavedReview[]) {
 }
 export const saveReview = (r: SavedReview) => write([r, ...savedReviews().filter((x) => x.info.id !== r.info.id)]);
 export const forgetReview = (id: string) => write(savedReviews().filter((x) => x.info.id !== id));
-
-// ---- lichess
-async function lichess(path: string, missing: string) {
-  let r: Response;
-  try { r = await fetch(`https://lichess.org/${path}`); } catch { throw new Error('Could not reach lichess. Check your connection and try again, or paste the PGN.'); }
-  if (r.status === 404) throw new Error(missing);
-  if (r.status === 429) throw new Error('lichess is limiting requests. Try again in a minute.');
-  if (!r.ok) throw new Error(`lichess answered with an error (${r.status}).`);
-  return splitPgn(await r.text());
-}
-export function lichessGames(user: string, max: number) {
-  const u = user.trim().replace(/^@/, '').replace(/^https?:\/\/lichess\.org\/@\//i, '').replace(/\/.*$/, '');
-  if (!/^[\w-]{2,30}$/.test(u)) return Promise.reject(new Error('Enter a lichess username.'));
-  return lichess(`api/games/user/${u}?max=${max}&clocks=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence`, 'No lichess player has that username.');
-}
-/** The game id in a lichess link, if the text is one. Links to a side or a move also work. */
-export const lichessId = (text: string) => text.trim().match(/^(?:https?:\/\/)?lichess\.org\/(?!@|study|api|tournament|training)(\w{8})(?:\w{4})?(?:[/#?].*)?$/)?.[1];
-export const lichessGame = async (id: string) => (await lichess(`game/export/${id}?clocks=true`, 'lichess has no game at that link.'))[0];
