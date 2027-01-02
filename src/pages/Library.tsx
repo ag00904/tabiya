@@ -129,7 +129,9 @@ export function Courses() {
   const data = useData();
   const [side, setSide] = useState('all');
   const [level, setLevel] = useState('all');
-  const list = lib.courses.filter((c) => (side === 'all' || c.side === side) && (level === 'all' || c.level === level));
+  // The courses somebody is working on come first, the latest one at the front.
+  const last = (c: Course) => Math.max(0, ...c.lines.map((l) => data.cards[l.id]?.last ?? 0));
+  const list = lib.courses.filter((c) => (side === 'all' || c.side === side) && (level === 'all' || c.level === level)).map((c) => ({ c, t: last(c) })).sort((a, b) => b.t - a.t).map((x) => x.c);
   const mine = customs(data);
   return (
     <>

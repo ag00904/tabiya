@@ -1,5 +1,5 @@
 // Checks every move the courses teach with a native Stockfish: a quick look first, then a deep one where something seems off.
-// Usage: check-content.mjs [centipawns] [shard/shards]   (CACHE=<folder> reuses searches from extend-courses)
+// Usage: check-content.mjs [centipawns] [shard/shards] [course,course]   (CACHE=<folder> reuses searches from extend-courses)
 import fs from 'node:fs';
 import { Chess } from 'chess.js';
 import { posKey } from '../src/chesslib.mjs';
@@ -14,7 +14,7 @@ const loss = async (before, after, nodes) => {
   return { drop: a.cp + b.cp, was: a.cp, best: a.pv.slice(0, 3).join(' ') };
 };
 let checked = 0, deep = 0, flagged = 0;
-const courses = JSON.parse(fs.readFileSync('public/data/courses.json')).filter((_, i) => i % shards === shard);
+const courses = JSON.parse(fs.readFileSync('public/data/courses.json')).filter((c, i) => (process.argv[4] ? process.argv[4].split(',').includes(c.id) : i % shards === shard));
 for (const c of courses) {
   const seen = new Set();
   for (const l of c.lines) {

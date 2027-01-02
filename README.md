@@ -9,7 +9,7 @@ username, get the opening moves that cost you points, and follow a course built 
   lichess shares a player's full game list only with people signed in to lichess, so there is a **Connect lichess** button; it needs no set-up.
 - **Opening check.** Reads public chess.com games, checks the first 12 moves of each with Stockfish and finds the mistakes you repeat.
 - **Your course.** Fixes those mistakes first, then repairs weak openings, fills gaps and deepens what already works.
-- **23 courses, 1,193 lines.** Each line stops where the opening is over, usually between move 7 and 12, and ends with a plan. You learn the lines that come up most first. They cover the replies people really play, and every move of both sides comes with the idea behind it.
+- **31 courses, 1,532 lines.** Each line stops where the opening is over, usually between move 7 and 12, and ends with a plan. You learn the lines that come up most first. They cover the replies people really play, and every move of both sides comes with the idea behind it.
 - **All openings.** 3,865 named lines in 141 openings, played on until the opening is over, with explanations, from either side.
 - **Training.** Learn, practise from memory, best moves, drill, time trial and puzzles. Best moves does not say which line you are in: any good move is right, also one that no line continues from, and every answer is explained. Lines come back on a spaced repetition schedule (FSRS).
 - **Play a game.** A whole game from any opening. The opponent picks replies as often as people play them (`public/data/popular.json`), then Stockfish takes over and errs as much as the chosen level allows. It ends with a verdict on the opening and a link to the full review.

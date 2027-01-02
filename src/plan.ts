@@ -9,7 +9,10 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 /** Written courses that answer an opening with an easier system than the main lines. */
 const ANSWERS: Record<string, string> = {
   'white|Sicilian Defense': 'alapin', 'white|French Defense': 'french-advance', 'white|Caro-Kann Defense': 'caro-advance',
+  'white|Scandinavian Defense': 'beat-the-scandinavian',
 };
+/** Courses for one reply of the opponent. They repair a weak spot, but are not an answer to everything. */
+const PARTIAL = new Set([...Object.values(ANSWERS), 'smith-morra', 'beat-the-london']);
 const STARTERS: Record<string, [novice: string, club: string, strong: string]> = {
   white: ['italian', 'italian', 'ruy-lopez'],
   e4: ['open-games-black', 'caro-kann', 'najdorf'],
@@ -79,7 +82,7 @@ export function buildPlan(report: Report, games: ReviewedGame[]): Plan {
     const course = courseFor(o.side, o.family, of(o));
     const facts = [`You scored ${pct(o.score)} in ${o.games} games as ${o.side === 'white' ? 'White' : 'Black'}, against ${pct(o.expected)} expected from the ratings.`];
     if (o.exit < 48) facts.push(`You left the opening with about ${o.exit}% winning chances on average.`);
-    if (ANSWERS[`${o.side}|${o.family}`] === course.id) facts.push(`${course.name.split(':')[0]} is a simpler system that avoids most of the theory.`);
+    if (ANSWERS[`${o.side}|${o.family}`] === course.id && !course.id.startsWith('beat')) facts.push(`${course.name.split(':')[0]} is a simpler system that avoids most of the theory.`);
     add('repair', course, `Repair: ${o.family}`, facts.join(' '), of(o));
   });
 
@@ -95,12 +98,12 @@ export function buildPlan(report: Report, games: ReviewedGame[]): Plan {
     const covered = modules.some((m) => {
       const c = lib.courses.find((x) => x.id === m.courseId);
       const f = c && strip(c.first)[0];
-      return c && c.side === s.side && (s.key === 'white' ? !Object.values(ANSWERS).includes(c.id) : f === s.key);
+      return c && c.side === s.side && !PARTIAL.has(c.id) && (s.key === 'white' || f === s.key);
     });
     // An opening already being repaired counts as the answer when it is a regular choice.
     if (covered || (sample.length > 0 && sample.filter((g) => covers.has(g)).length >= sample.length * 0.25)) continue;
     const main = known.filter((o) => o.side === s.side).map((o) => ({ o, n: sample.filter((g) => g.family === o.family).length })).sort((a, b) => b.n - a.n)[0];
-    const played = lib.courses.filter((c) => c.side === s.side && (s.side === 'white' ? !Object.values(ANSWERS).includes(c.id) : strip(c.first)[0] === s.key))
+    const played = lib.courses.filter((c) => c.side === s.side && !PARTIAL.has(c.id) && (s.side === 'white' || strip(c.first)[0] === s.key))
       .map((c) => ({ c, n: sample.filter((g) => common(strip(c.first), g.moves) === strip(c.first).length).length }))
       .sort((a, b) => b.n - a.n)[0];
     const own = played && played.n >= Math.max(2, sample.length * 0.15);

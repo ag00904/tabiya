@@ -322,3 +322,116 @@
 1. d4 f5 2. Bg5 g6 {Simple and safe. The bishop bites on nothing.} 3. Nc3 Bg7 4. e4 fxe4 5. Nxe4 d5 {Gain time and take the centre.}
 = 2.Nc3
 1. d4 f5 2. Nc3 Nf6 3. Bg5 d5 {Stop e4. This is a Stonewall structure.} 4. e3 e6 {Keep it compact.} 5. Nf3 Be7 {Unpin and castle next.} 6. Bd3 O-O 7. O-O c5 {Get your share of the centre.}
+
+# pirc | Pirc Defence | black | Intermediate | Counterattacking | 1. e4 d6
+> Let White build the centre, put a bishop on g7 and strike back with ...e5 or ...c5. One set-up against almost everything.
+- The set-up is ...d6, ...Nf6, ...g6, ...Bg7 and ...O-O, in that order.
+- Strike with ...e5 when White plays quietly, and with ...c5 when White plays f4.
+- If White aims Be3 and Qd2 at your king, delay castling and expand with ...c6 and ...b5.
+- Trade your light-squared bishop for the f3 knight to loosen White's grip on d4.
+## Classical set-up
+= Nf3 and Be2
+1. e4 d6 {Waits, and keeps White's pawn off e5.} 2. d4 Nf6 {Attack e4 so that White has to guard it.} 3. Nc3 g6 {The bishop belongs on g7.} 4. Nf3 Bg7 5. Be2 O-O 6. O-O Bg4 {Pin the knight that protects d4.} 7. Be3 Nc6 {Build pressure on d4.} 8. Qd2 e5 {The break. White has to choose between closing the centre and trading.} 9. d5 Ne7 {The knight heads for the kingside and supports ...f5.} 10. Rad1 Bd7 {The bishop has done its job. Step back and get ready for ...Ne8 and ...f5.}
+~ The centre is closed, so play on the kingside: move the f6 knight and push ...f5.
+## Austrian Attack
+= 4.f4
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 {The most ambitious plan: three pawns in the centre.} Bg7 5. Nf3 c5 {Hit the centre before White plays e5.} 6. dxc5 Qa5 {The point. The queen attacks e4 through the pin and will take on c5.} 7. Bd3 Qxc5 {The pawn is back, and the queen stops White from castling.} 8. Qe2 O-O 9. Be3 Qa5 {Step out of the attack and stay active.} 10. O-O Bg4 {Pin the knight and fight for d4 and e5.}
+~ Play ...Nc6 and press on the dark squares. White's pawns are far forward and need guarding.
+## The Be3 and Qd2 attack
+= 150 Attack
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 {White plans Qd2, Bh6 and a quick attack.} c6 {Wait with castling and prepare queenside play.} 5. Qd2 b5 {Gain space and threaten to chase the c3 knight.} 6. Bd3 Nbd7 {Prepares ...e5.} 7. Nf3 e5 {Take your share of the centre.}
+= 4.Bg5
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bg5 Bg7 {Carry on. The pin is not a problem yet.} 5. Qd2 c6 {Again the queenside comes first while White lines up on h6.} 6. Bh6 Bxh6 {Trade, so the white queen is pulled away from the centre.} 7. Qxh6 Qa5 {Use the time to get active.}
+## White does not take the whole centre
+= Early Bc4
+1. e4 d6 2. Bc4 Nf6 {Hit e4 first.} 3. d3 g6 {The normal set-up works here too.} 4. Nf3 Bg7 5. O-O O-O 6. c3 e5 {White has played slowly, so take the centre yourself.}
+
+# petrov | Petrov Defence | black | Intermediate | Solid | 1. e4 e5 2. Nf3 Nf6
+> Answer the attack on e5 with an attack on e4. It avoids the Italian, the Spanish and the Scotch in one move.
+- After Nxe5, play ...d6 first and only then take on e4. Taking at once loses to Qe2.
+- Your knight on e4 is the star. Support it with ...d5.
+- The positions are symmetrical, so quick development decides. Castle early.
+- If White chases the knight with c4, use b4 for your other knight.
+## White takes on e5
+= Main line with 5.d4
+1. e4 e5 2. Nf3 Nf6 {Attack e4 instead of defending e5.} 3. Nxe5 d6 {Chase the knight first. Taking on e4 now would run into Qe2.} 4. Nf3 Nxe4 {Now it is safe.} 5. d4 d5 {Give the knight firm support.} 6. Bd3 Nc6 {Develop and look at d4.} 7. O-O Be7 8. c4 {White tries to undermine the knight.} Nb4 {Hit the d3 bishop, which also attacks your knight.} 9. Be2 O-O 10. Nc3 Bf5 {All minor pieces are active and c2 is weak.}
+~ Press on c2 and d4. A rook on e8 and the bishop on f6 make that easy.
+= 5.Nc3
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Nc3 {White offers a trade to castle queenside quickly.} Nxc3 6. dxc3 Be7 {Get ready to castle.} 7. Be3 O-O 8. Qd2 Nd7 {Heads for f6 or e5.} 9. O-O-O Nf6 {Guards the king and fights for e4 and d5.}
+= Cochrane Gambit
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nxf7 {A whole knight for two pawns and your king's safety.} Kxf7 5. d4 {White builds a pawn centre.} c5 {Strike at once, before the centre rolls forward.} 6. dxc5 d5 {Hit the centre again. Your pieces get open lines while White has only pawns for the knight.}
+## White does something else
+= 3.d4
+1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4 {Take the pawn that matters.} 4. Bd3 d5 {Support the knight.} 5. Nxe5 Nd7 {Challenge the strong knight at once.} 6. Nxd7 Bxd7 {Recapture and develop.} 7. O-O Bd6 {Aim at h2.} 8. c4 c6 {Hold d5.} 9. cxd5 cxd5 10. Qh5 O-O {Let the d-pawn go. Time matters more.} 11. Qxd5 Bc6 {The bishops point at the white king, which is worth the pawn.}
+~ Your bishops aim at h2 and g2. Bring the queen and a rook over before White untangles.
+= 3.Nc3
+1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6 {The Four Knights, a healthy and simple game.} 4. Bb5 Nd4 {Dodge the pin and hit the bishop.} 5. Nxd4 exd4 6. e5 dxc3 {Both sides take a knight.} 7. exf6 Qxf6 {Recapture with the queen, not the pawn.} 8. dxc3 Qe5+ {A useful check that leads to an easy ending.}
+= 3.Bc4
+1. e4 e5 2. Nf3 Nf6 3. Bc4 Nxe4 {Take it. White has no Ng5 tricks now.} 4. d3 Nf6 {Step back. Your centre is fine.} 5. Nxe5 d5 {Gain time on the bishop.} 6. Bb3 Bd6 {Hit the knight and get ready to castle.}
+
+# beat-the-london | Beat the London | black | Beginner | Active | 1. d4 d5 2. Bf4
+> The opening you meet all the time. Strike with ...c5 and hit b2 with the queen, the square the bishop has left behind.
+- Play ...c5 early. The London hates losing its easy centre.
+- The bishop has left c1, so b2 is loose. ...Qb6 asks about it at once.
+- Meet Qb3 with ...c4, and gain time on the queen with ...Bf5.
+- If White guards everything, trade the f4 bishop with ...Bd6.
+## Queen to b6
+= Main line with ...Qb6
+1. d4 d5 2. Bf4 Nf6 {A useful move whatever White does.} 3. e3 c5 {Strike at d4 before White is set up.} 4. c3 Nc6 {Add pressure on d4.} 5. Nf3 Qb6 {Hit b2, which the bishop no longer protects.} 6. Qb3 c4 {Chase the queen and gain space.} 7. Qc2 Bf5 {The queen cannot take, because b2 would fall.} 8. Qc1 e6 {The white queen is back near home and your bishop has found a great diagonal.} 9. Nbd2 Be7 {Get ready to castle.}
+~ You have space on the queenside. Play ...b5 and ...b4 and open a file there.
+= Taking the bishop on f5
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nf3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qxf5? {Greedy. The queen has left b2 and c2.} Qxb2 {Now a1 falls, because nothing can guard it.}
+## Solid set-up with ...e6
+= 5.Nd2
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 {White keeps b3 available for the queen or the knight.} e6 {Develop simply. The queen sortie is less useful now.} 6. Ngf3 Bd6 {Offer to trade White's best piece.} 7. Bg3 O-O 8. Bd3 b6 {The other bishop goes to b7 or a6.}
+~ Finish with ...Bb7 and ...Qe7, then push ...e5.
+## White changes the plan
+= White takes on c5
+1. d4 d5 2. Bf4 Nf6 3. Nf3 c5 4. dxc5 {White gives up the centre pawn.} e6 {Open the bishop and win the pawn back.} 5. e3 Bxc5 {Equal material and an easy game.}
+= The Jobava knight on c3
+1. d4 d5 2. Bf4 Nf6 3. Nc3 {Threatens to jump to b5.} c5 {Challenge d4 anyway.} 4. e3 cxd4 {Open the c-file before White takes on c5.} 5. exd4 a6 {Keep the knight out of b5.} 6. Nf3 Nc6
+
+# accelerated-dragon | Accelerated Dragon | black | Advanced | Active | 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6
+> The Dragon bishop without ...d6, so you can often play ...d5 in one move.
+- Put the bishop on g7 at once. It looks at d4 and b2.
+- Skip ...d6 when you can. The break ...d5 in one move is the whole idea.
+- Watch for ...Qb6. It hits b2 and the knight on d4.
+- Against the c4 bind, trade one pair of knights and play on the dark squares.
+## Be3 and Bc4
+= Main line with 7.Bc4
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 {The bishop comes to g7 before you commit the d-pawn.} 5. Nc3 Bg7 {Hits the knight on d4 straight away.} 6. Be3 Nf6 7. Bc4 {Stops ...d5 and heads for a dragon attack.} O-O 8. Bb3 d6 {With the bishop on b3 you can go back to normal dragon play.} 9. f3 Bd7 10. Qd2 Nxd4 {Trade to make ...b5 possible.} 11. Bxd4 b5 {Start the attack first.}
+~ Push ...a5 and ...b4 to open lines. Your attack is well under way before White's begins.
+= Punishing an early f3
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. f3? {A move too early. Dark squares around the king are loose.} Qb6 {Hits b2 and threatens tricks against d4.} 9. Bb3 Nxe4 {The point. If White takes, the bishop takes on d4.} 10. Nd5 Qa5+ {Save the queen with check.} 11. c3 Nc5 {The knight is safe and you are a pawn up.}
+= Quiet 7.Be2
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Be2 {Without a bishop on c4, d5 is free.} O-O 8. O-O d5 {The dream break, in one move instead of two.} 9. exd5 Nxd5 10. Nxd5 Qxd5 {The queen is active and hard to attack.} 11. Bf3 Qc4 {Keep the queen in the game and the pressure on.}
+## Maroczy Bind
+= 5.c4
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 {White clamps down on d5.} Nf6 6. Nc3 d6 7. Be2 Nxd4 {You have less space, so trade a pair of knights.} 8. Qxd4 Bg7 9. Be3 O-O 10. Qd2 Be6 {Look at c4, the pawn that holds the bind.}
+~ Play on the dark squares and the c-file: ...Qa5, ...Rfc8 and ...a6 with ...b5 in mind.
+## White trades on c6
+= 5.Nxc6
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nxc6 bxc6 {Take towards the centre. Now ...d5 is well supported.} 6. Qd4 Nf6 {Block the long diagonal.} 7. e5 Nd5 {The knight is strong here.} 8. e6 f6 {Keep the diagonal closed.}
+
+# alekhine | Alekhine's Defence | black | Intermediate | Provocative | 1. e4 Nf6
+> Invite White's pawns forward, then attack them. Few opponents know it well.
+- After e5 the knight goes to d5, and ...d6 attacks the pawn that has advanced.
+- Develop the light-squared bishop to g4 or f5 before you play ...e6.
+- The more pawns White pushes, the more targets you have. Aim at d4 and c4.
+- Do not fear the chase. Every pawn move is a move White does not develop with.
+## White chases the knight
+= Modern line with 4.Nf3
+1. e4 Nf6 {Attack e4 and dare the pawn to advance.} 2. e5 Nd5 {The best square. White needs pawn moves to shift the knight.} 3. d4 d6 {Hit the front pawn at once.} 4. Nf3 Bg4 {Pin the knight that guards e5 and d4.} 5. Be2 e6 {Solid. The bishop is already outside the pawn chain.} 6. O-O Be7 7. c4 Nb6 8. Nc3 O-O {King safe. Now the pressure on the centre begins.} 9. h3 Bh5 10. Be3 d5 {Close the centre and hit c4.} 11. c5 Bxf3 {Trade before the knight moves, so White cannot keep e5 so easily.}
+~ Undermine the pawn chain with ...b6 or ...f6 and put a knight on f5.
+= Exchange line
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 {From here the knight watches c4 and d5.} 5. exd6 cxd6 {Take with the c-pawn to get an extra centre pawn.} 6. Nc3 g6 {The bishop will press on d4.} 7. Be3 Bg7 8. Rc1 O-O 9. b3 Nc6 {More pressure on d4.} 10. d5 Ne5 {A strong central square. White's pawn has passed d4, so your g7 bishop is open too.}
+= Four Pawns Attack
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. f4 {The most greedy line: four pawns in the centre.} dxe5 {Open lines against the big centre.} 6. fxe5 Nc6 {Attack d4.} 7. Be3 Bf5 {Develop outside the chain before ...e6.} 8. Nc3 e6 9. Nf3 Be7 {Get ready to castle and break with ...f6.}
+~ The white centre is large but needs constant care. Castle and hit it with ...f6.
+= 4.c5 and a knight that stays
+1. e4 Nf6 2. e5 Nd5 3. c4 Nb6 4. c5 {White keeps chasing.} Nd5 {Back again. The c5 pawn is now weak.} 5. Bc4 e6 {Support the knight and open the bishop, which looks at c5.} 6. Nc3 Nxc3 7. dxc3 Nc6 {Develop and attack e5.}
+## White protects e4
+= 2.Nc3 with a trade on d5
+1. e4 Nf6 2. Nc3 {A modest reply that avoids the theory.} d5 {Take the centre yourself.} 3. exd5 Nxd5 4. Bc4 Nb6 {Move away with gain of time on the bishop.} 5. Bb3 Nc6 6. Nf3 Bf5 {A free and easy game.}
+= 2.Nc3 with 3.e5
+1. e4 Nf6 2. Nc3 d5 3. e5 d4 {Counterattack instead of retreating.} 4. exf6 dxc3 {Both sides take a knight.} 5. fxg7 cxd2+ {Take with check first.} 6. Bxd2 Bxg7 {Your bishop owns the long diagonal and the position is open and equal.}
