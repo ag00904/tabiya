@@ -184,7 +184,7 @@ function Game({ course, level, from, base, wasHelped, onNew, onAgain }: { course
               </div>
             </div>
             {story && played && <div className="note"><b>Your opening</b>
-              <p>{story.known ? `You found ${story.known} ${story.known === 1 ? 'move' : 'moves'} of the course in a row. ` : ''}{story.text}</p>
+              <p>{story.known ? `You found ${story.known} ${story.known === 1 ? 'move' : 'moves'} of the course${story.known === 1 ? '' : ' in a row'}. ` : ''}{story.text}</p>
               {story.at !== undefined && <button className="small" onClick={() => setView(story.at!)}>Show that position</button>}
               <p>{!worth ? 'Stockfish is judging the opening.' : worth.opening === null ? '' : `After ${Math.ceil(Math.min(OPENING, over ? ply - 1 : ply) / 2)} moves you were ${standing(worth.opening)}.`}</p></div>}
           </>

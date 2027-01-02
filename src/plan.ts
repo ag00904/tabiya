@@ -12,7 +12,7 @@ const ANSWERS: Record<string, string> = {
   'white|Scandinavian Defense': 'beat-the-scandinavian',
 };
 /** Courses for one reply of the opponent. They repair a weak spot, but are not an answer to everything. */
-const PARTIAL = new Set([...Object.values(ANSWERS), 'smith-morra', 'beat-the-london']);
+const PARTIAL = new Set([...Object.values(ANSWERS), 'smith-morra', 'grand-prix', 'beat-the-london']);
 const STARTERS: Record<string, [novice: string, club: string, strong: string]> = {
   white: ['italian', 'italian', 'ruy-lopez'],
   e4: ['open-games-black', 'caro-kann', 'najdorf'],

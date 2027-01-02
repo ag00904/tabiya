@@ -375,3 +375,57 @@
 1. e4 c5 2. d4 cxd4 3. c3 Nf6 {Declines the pawn and hits e4.} 4. e5 {Gain space with tempo.} Nd5 5. Nf3 Nc6 6. cxd4 {You have the full centre and have given up nothing.} d6 7. Bc4 {Hit the knight again.} Nb6 8. Bb5 {Pin the other knight, which guards e5.} dxe5 9. Nxe5 {Now c6 is under real pressure.} Bd7
 = 3...d3
 1. e4 c5 2. d4 cxd4 3. c3 d3 {Gives the pawn back to keep the c3 square closed.} 4. Bxd3 {Develop while you take.} Nc6 5. c4 {Clamp d5. This is a good version of the Maroczy Bind.} g6 6. Nf3 Bg7 7. O-O d6 8. Nc3 Nf6 9. h3 {Keeps the black bishop off g4.}
+
+# grand-prix | Grand Prix Attack | white | Intermediate | Attacking | 1. e4 c5 2. Nc3
+> Meet the Sicilian with f4 and a quick kingside attack. Little theory, and the same plan against most set-ups.
+- The set-up is f4, Nf3, Bb5, O-O and d3.
+- Trade the bishop on c6 when it doubles Black's pawns. You keep the better structure.
+- Move the queen to e1 and then h4, and push f5 to open the f-file.
+- If Black plays ...e6 and ...d5, trade on d5 or c6 and play for quick development instead.
+## Black plays ...g6
+= 5...Nd4
+1. e4 c5 2. Nc3 {Develop first and keep d4 closed for now.} Nc6 3. f4 {The Grand Prix move. The pawn supports e5 and f5.} g6 4. Nf3 Bg7 5. Bb5 {Aim at c6, the knight that controls d4.} Nd4 {Black avoids doubled pawns.} 6. O-O {Castle and let Black spend time.} Nxb5 7. Nxb5 d5 {The critical reply, opening the centre for the bishops.} 8. exd5 a6 9. Nc3 Nf6 10. d4 {Hold on to the extra pawn for a moment and open lines.}
+= 5...d6 and doubled pawns
+1. e4 c5 2. Nc3 Nc6 3. f4 g6 4. Nf3 Bg7 5. Bb5 d6 6. Bxc6+ {Trade while it damages the pawns.} bxc6 7. O-O Nf6 8. d3 {A firm centre, so the attack cannot be hit in the middle.} O-O 9. Qe1 {On the way to h4.}
+~ Play Qh4, f5 and Bh6. The closed centre gives you time for the attack.
+## Black plays ...d6
+= 2...d6
+1. e4 c5 2. Nc3 d6 3. f4 Nc6 4. Nf3 g6 5. Bb5 Bd7 {Keeps the pawns healthy.} 6. O-O Bg7 7. d3 Nf6 8. Kh1 {Leave the g1 diagonal before you open the position.} O-O
+## Black plays ...e6
+= 2...e6 and ...d5
+1. e4 c5 2. Nc3 e6 3. f4 d5 {The best answer: hit e4 at once.} 4. Nf3 {Develop and let Black decide about the tension.} Nf6 5. Bb5+ {Trade bishops to speed up castling.} Bd7 6. Bxd7+ Nbxd7 7. d3 Be7 8. O-O O-O
+
+# danish-gambit | Danish Gambit | white | Beginner | Gambit | 1. e4 e5 2. d4 exd4 3. c3
+> Offer two pawns to aim both bishops at the black king. Great fun below master level, and it teaches you to use time.
+- After ...cxb2 and Bxb2 your bishops on c4 and b2 look at f7 and g7.
+- Do not chase pawns. Every move should develop a piece or open a line.
+- If Black returns a pawn with ...d5, take it and watch for Bxf7+.
+- If Black declines, you have a pleasant centre and easy development.
+## Both pawns taken
+= Schlechter Defence with ...d5
+1. e4 e5 2. d4 exd4 3. c3 {Offer a pawn to open lines.} dxc3 4. Bc4 {Offer a second one. Development first.} cxb2 5. Bxb2 {Two bishops aim at Black's king, for two pawns.} d5 {The best defence gives material back to free the pieces.} 6. Bxd5 Nf6 7. Bxf7+ {A neat trick that wins the queen for a moment.} Kxf7 8. Qxd8 Bb4+ {Black wins the queen back with a check.} 9. Qd2 Bxd2+ 10. Nxd2 {Material is level and your pieces are active.}
+~ Your pieces come out faster and you have a pawn in the centre. Develop with Ngf3, castle and push e5.
+= 5...Bb4+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Bb4+ 6. Nc3 {Block with a developing move.} Nf6 7. Ne2 {Guard c3 and get ready to castle.} Nxe4 8. O-O {Three pawns down, but every line is open and Black's king is in the centre.}
+## Gambit declined
+= 3...d5
+1. e4 e5 2. d4 exd4 3. c3 d5 {The most respected answer. Black opens the centre first.} 4. exd5 Qxd5 5. cxd4 {You have an isolated pawn and free play.} Nc6 6. Nf3 Bg4 7. Be2 Nf6 8. Nc3 {Develop and hit the queen.} Qa5 9. O-O
+
+# kings-indian-attack | King's Indian Attack | white | Beginner | System | 1. Nf3
+> One set-up against everything: Nf3, g3, Bg2, O-O, d3, Nbd2 and e4. Learn a plan instead of long variations.
+- Play the same first moves against almost any black set-up, then push e4.
+- Against ...e6 and ...d5, push e5 and attack on the kingside with h4, Nf1 and Bf4.
+- Against ...g6, play c3 and prepare d4.
+- Put a rook on e1 before you push e4 to e5.
+## Black plays ...d5
+= Against ...e6 and ...c5
+1. Nf3 {Develop and keep every option open.} d5 2. g3 {The bishop goes to g2, where it will support e4.} Nf6 3. Bg2 e6 4. O-O Be7 5. d3 {Prepares e4.} O-O 6. Nbd2 c5 7. e4 {The move the whole set-up was built for.} Nc6 8. Re1 {Supports e5.} b5 9. e5 {Take space and push the defending knight away from the king.} Nd7 10. Nf1 {Heads for the kingside by way of h2 or e3.} a5 11. h4 {Gain space and make room for the knight on h2.}
+~ Attack the king: Bf4, N1h2, Ng4 and h5. Black attacks on the other side, so be quick.
+= Against ...Bg4
+1. Nf3 d5 2. g3 Bg4 {Black develops the bishop before ...e6.} 3. Bg2 Nd7 4. O-O Ngf6 5. d3 e6 6. Nbd2 Be7 7. h3 {Ask the bishop to decide.} Bh5 8. e4 {The usual break.}
+## Black copies with ...g6
+= Against the King's Indian set-up
+1. Nf3 Nf6 2. g3 g6 3. Bg2 Bg7 4. O-O O-O 5. d3 d6 6. e4 c5 7. c3 {Prepares d4 and blunts the g7 bishop.} Nc6 8. Nbd2
+## Black plays ...c5
+= Against a Sicilian set-up
+1. Nf3 c5 2. g3 Nc6 3. Bg2 g6 4. O-O Bg7 5. d3 Nf6 6. e4 d6 7. c3 {Prepares d4. Your centre will be wider than Black's.} O-O 8. Nbd2
