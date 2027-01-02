@@ -360,7 +360,8 @@ await step('a pawn that reaches the end can become any piece', async () => {
 await step('the site opens without a connection after the first visit', async () => {
   // Its own server, which is then shut down, and a page without mocked requests, because mocking makes reloads skip the service worker.
   const own = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'silent' }), home = own.resolvedUrls.local[0], p = await (await browser.newContext()).newPage(); p.setDefaultTimeout(8000); await p.goto(home);
-  await p.waitForFunction(async () => { const c = await caches.open('tabiya-site'), k = (await c.keys()).map((r) => r.url); return !!navigator.serviceWorker.controller && k.some((u) => u.endsWith('.js') && u.includes('/assets/')) && k.some((u) => u.endsWith('courses.json')) && k.some((u) => u.endsWith('stockfish.wasm')); }, null, { timeout: 15000 });
+  await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await p.waitForFunction(async () => { const k = (await (await caches.open('tabiya-site')).keys()).map((r) => r.url); return k.includes(`${location.origin}/`) && ['.js', '.css', '.woff2', 'courses.json', 'openings.json', 'book.json', 'stockfish.wasm'].every((x) => k.some((u) => u.endsWith(x) && (x[0] !== '.' || u.includes('/assets/')))); });
   own.httpServer.closeAllConnections(); await own.close(); await p.reload(); await p.getByText('Learn the openings you actually play').waitFor();
   await p.goto(`${home}#/train/italian?mode=practice`); await p.getByText('White to move').waitFor(); await p.context().close();
 });
