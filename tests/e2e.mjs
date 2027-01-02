@@ -289,7 +289,7 @@ async function listen() {
   return p;
 }
 const heard = async (p, want) => { await p.waitForFunction((n) => window.heard.length >= n, want.length, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(80); assert.deepEqual(await p.evaluate(() => window.heard.splice(0)), want); };
-const squares = async (p, flip = false) => { const b = await p.locator('cg-board').boundingBox(), q = b.width / 8; return (s) => { const f = s.charCodeAt(0) - 97, r = +s[1] - 1; return [b.x + ((flip ? 7 - f : f) + 0.5) * q, b.y + ((flip ? r : 7 - r) + 0.5) * q]; }; };
+const squares = async (p, flip = false) => { await p.locator('cg-board').waitFor(); const b = await p.locator('cg-board').boundingBox(), q = b.width / 8; return (s) => { const f = s.charCodeAt(0) - 97, r = +s[1] - 1; return [b.x + ((flip ? 7 - f : f) + 0.5) * q, b.y + ((flip ? r : 7 - r) + 0.5) * q]; }; };
 await step('moves, captures, castling, checks and mate each have a sound', async () => {
   const p = await listen(); await goto(p, '/analysis'); await p.getByRole('button', { name: 'Engine on' }).click(); await heard(p, ['click']);
   const sq = await squares(p), play = async (a, b) => { await p.mouse.click(...sq(a)); await p.mouse.click(...sq(b)); };
@@ -309,7 +309,7 @@ await step('a wrong move with the mouse is marked, goes back, and can be tried a
 });
 const turnOf = (p) => p.waitForFunction(() => document.querySelector('.finish') || /Your move|in check/.test(document.querySelector('.ask b')?.textContent ?? ''), null, { timeout: 20000 });
 await step('a whole game is played against people\'s moves, judged and reviewed', async () => {
-  const p = await open(); await goto(p, '/train/scandinavian?mode=play'); await p.getByRole('button', { name: 'Easy' }).click(); await p.getByRole('button', { name: 'Start the game' }).click();
+  const p = await open(); await goto(p, '/train/scandinavian?mode=play'); await p.getByRole('button', { name: 'Easy' }).click(); await p.getByRole('button', { name: 'Start the game' }).click(); await p.locator('.ask').waitFor();
   const sq = await squares(p, true), moves = () => p.$$eval('.moves button', (b) => b.map((x) => x.textContent));
   for (let i = 0; i < 3; i++) {
     await turnOf(p); await p.waitForTimeout(260); // the board settles
@@ -328,7 +328,7 @@ await step('a whole game is played against people\'s moves, judged and reviewed'
 await step('a finished game counts in the record', async () => {
   const p = await open(); await goto(p, '/');
   await p.evaluate(() => { localStorage['tabiya-play'] = JSON.stringify({ course: 'italian', level: 'easy', helped: false, over: false, path: 'e4 e5 Nf3 Nc6 Bc4 Nd4 c3 Nxf3+ Qxf3 d6'.split(' ') }); });
-  await goto(p, '/train/italian?mode=play'); await p.getByRole('button', { name: 'Go on with your last game' }).click(); await p.waitForTimeout(300);
+  await goto(p, '/train/italian?mode=play'); await p.getByRole('button', { name: 'Go on with your last game' }).click(); await p.locator('.ask').waitFor(); await p.waitForTimeout(300);
   const sq = await squares(p); await p.mouse.click(...sq('f3')); await p.mouse.click(...sq('f7'));
   await p.getByText('You won by checkmate').waitFor(); await p.getByRole('button', { name: 'Change opponent' }).click(); await p.getByText('won', { exact: true }).waitFor();
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.tabiya).trials['play/italian/win']), 1);
