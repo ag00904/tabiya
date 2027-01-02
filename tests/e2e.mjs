@@ -7,7 +7,7 @@ import { games, mockChesscom } from './fixtures.mjs';
 import { century, opera } from './games.mjs';
 import { Chess } from 'chess.js';
 import { epd } from '../src/chesslib.mjs';
-import { buildTree, movesAt } from '../src/tree.mjs';
+import { buildTree, movesAt, pickReply } from '../src/tree.mjs';
 import { LENGTH } from '../src/sounds.mjs';
 
 const shots = process.env.SHOTS;
@@ -153,7 +153,7 @@ await step('best moves: any line counts, a weak move is explained, and the line 
   await goto(p, '/course/italian'); await p.getByRole('link', { name: 'Find the best moves' }).click(); await p.getByText('You are not told which line').waitFor();
   const played = () => p.locator('.moves button').allInnerTexts();
   const turn = (n) => p.waitForFunction((k) => document.querySelectorAll('.moves button').length === k && document.querySelector('.ask'), n, { timeout: 6000 });
-  await p.getByText('White to move').waitFor(); await type(p, 'd4'); await p.getByText('d4 is one of the best moves too').waitFor({ timeout: 25000 }); // sound, but not this opening
+  await p.getByText('White to move').waitFor(); await type(p, 'd4'); await p.getByText('d4 is a good move too, but it leads to another opening').waitFor({ timeout: 25000 }); // sound, but not this opening
   await p.waitForTimeout(950); await type(p, 'e4'); await turn(2); await p.getByText('your move, one of the best').waitFor();
   await type(p, 'Ba6'); await p.getByText(/Ba6 is not one of the best moves\. .*takes?.* Try once more/).waitFor({ timeout: 25000 }); await snap(p, '20-best-wrong');
   assert.doesNotMatch(await p.locator('.wrong').innerText(), /Nf3/); // the answer is not given away
@@ -181,6 +181,33 @@ await step('best moves: any line counts, a weak move is explained, and the line 
   await goto(p, '/train/cat%3Aitalian-game%3Ablack?mode=best'); await p.getByText('Black to move').waitFor();
   await type(p, 'f6'); await p.getByText(/f6 is not one of the best moves/).waitFor({ timeout: 25000 });
   await p.context().close();
+});
+await step('a good move that no line goes on from is accepted, and the round carries on', async () => {
+  const c = courses.find((x) => x.id === 'scandinavian'), tree = buildTree(c.lines.map((l) => ({ ...l, weight: l.w }))), left = [];
+  await Promise.all([['e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 c3', 'O-O-O'], ['e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2 e6 Qe2 Bb4 O-O-O Nbd7 Nh4', 'O-O']].map(async ([line, castle], round) => {
+  const p = await open(), g = new Chess(), moves = line.split(' ');
+  await goto(p, '/course/scandinavian'); await p.getByRole('link', { name: 'Find the best moves' }).waitFor();
+  const ready = (n) => p.waitForFunction((k) => document.querySelector('.finish') || (document.querySelectorAll('.moves button').length === k && document.querySelector('.ask')), n, { timeout: 15000 });
+  for (const [i, m] of moves.entries()) {
+    if (i % 2 === 0) { // make the opponent pick this reply
+      const from = movesAt(tree, g.fen()), x = Array.from({ length: 1000 }, (_, k) => k / 1000).find((r) => pickReply(from, () => 0, () => r).san === m);
+      assert.ok(x !== undefined, `${m} is not in the lines any more`); await p.evaluate((r) => { Math.random = () => r; }, x);
+      if (!i) await p.getByRole('link', { name: 'Find the best moves' }).click(); else await type(p, moves[i - 1]);
+      await ready(i + 1);
+    }
+    g.move(m);
+  }
+  assert.ok(!movesAt(tree, g.fen()).some((m) => m.san === castle));
+  await type(p, castle); await p.getByText('the round goes on with the engine').waitFor({ timeout: 15000 }); await snap(p, `24-best-free-${round}`);
+  for (let n = moves.length + 2; n < 40; n += 2) {
+    await ready(n); if (await p.locator('.finish').count()) break;
+    await p.getByRole('button', { name: 'Hint' }).click({ timeout: 15000 }); await p.getByRole('button', { name: 'Show moves' }).click();
+    const b = await p.locator('.coach .note b').allInnerTexts(); await type(p, b.at(-1).replace(/^\d+\.+ /, ''));
+  }
+  await p.locator('.finish').waitFor(); await p.getByText('Where this leaves you').waitFor(); const end = await p.locator('.coach').innerText(); await snap(p, `25-best-free-done-${round}`); console.log('     ', end.slice(0, 220).replace(/\n+/g, ' / '));
+  if (/You left the lines with/.test(end)) left.push(castle); await p.context().close();
+  }));
+  assert.ok(left.includes('O-O'), 'one round ends away from the lines');
 });
 await step('analysis: engine, book moves, saving and playing on', async () => {
   await goto(main, '/analysis?moves=e4,e5,Nf3,Nc6,Bc4,Nf6,Ng5&side=black');

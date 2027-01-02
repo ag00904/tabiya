@@ -6,7 +6,8 @@ let engine: Engine | null = null;
 /** A move this close to the best one, in centipawns, is as good. */
 const CLOSE = 30;
 /** The node limit makes each search start from an empty memory, so the same move always gets the same verdict. */
-const look = (fen: string) => (engine ??= new Engine(1)).evaluate(fen, 13, 1, undefined, 2_000_000);
+const look = (fen: string, lines = 1) => (engine ??= new Engine(1)).evaluate(fen, 13, lines, undefined, 2_000_000);
+const sanOf = (fen: string, m: string) => new Chess(fen).move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] }).san;
 
 interface Score { cp: number; mate: number; pv: string[]; uci: string }
 /** What a move is worth for the side that plays it. */
@@ -41,16 +42,22 @@ export async function whyNot(fen: string, tried: string, wanted: string): Promis
 
 /**
  * The good moves of a position: the `sure` ones, plus the `named` ones the engine agrees with, as names are also given to mistakes.
- * An opening can be doubtful as a whole, so without a sure move the best named one always counts.
+ * An opening can be doubtful as a whole, so with `keep` the best named one always counts. Where nothing is known, the engine's own choices are used.
  */
-export async function goodOf(fen: string, sure: string[], named: string[]): Promise<string[]> {
-  if (!named.length || sure.length + named.length < 2) return [...sure, ...named];
+export async function goodOf(fen: string, sure: string[], named: string[], keep: boolean): Promise<string[]> {
+  if (!named.length && sure.length) return sure;
   try {
     const me = fen.split(' ')[1] === 'w' ? 1 : -1;
-    const [[top], ...all] = await Promise.all([look(fen), ...named.map((m) => score(fen, m))]);
-    const most = Math.max(...all.map((s) => s.cp)), best = Math.max(most, (top?.cp ?? -Infinity) * me);
-    return [...sure, ...named.filter((_, i) => best - all[i].cp <= CLOSE || (!sure.length && all[i].cp === most))];
+    const [tops, ...all] = await Promise.all([look(fen, 4), ...named.map((m) => score(fen, m))]);
+    const most = Math.max(...all.map((s) => s.cp)), best = Math.max(most, (tops[0]?.cp ?? -Infinity) * me);
+    const good = [...sure, ...named.filter((_, i) => best - all[i].cp <= CLOSE || (keep && !sure.length && all[i].cp === most))];
+    return good.length ? good : tops.filter((t) => best - t.cp * me <= CLOSE).map((t) => sanOf(fen, t.pv[0]));
   } catch { return sure.length ? sure : named; }
+}
+
+/** The best move of a position and what it is worth for White. Null without an engine. */
+export async function bestReply(fen: string): Promise<{ san: string; cp: number } | null> {
+  try { const [e] = await look(fen); return e ? { san: sanOf(fen, e.pv[0]), cp: e.cp } : null; } catch { return null; }
 }
 
 /** Judges a move that is in none of the lines, without giving away what the lines play. Null when the engine is unavailable. */
